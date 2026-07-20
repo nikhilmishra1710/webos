@@ -1,0 +1,12 @@
+{
+    "name": "nebula-os",
+    "private": true,
+    "packageManager": "pnpm@11.15.1",
+    "scripts": {
+        "dev": "pnpm --filter desktop dev",
+        "build": "pnpm --filter desktop build",
+        "test": "pnpm --recursive test",
+        "lint": "pnpm --recursive lint",
+        "format": "pnpm --recursive format"
+    }
+}
