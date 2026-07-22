@@ -1,13 +1,50 @@
+import { BootState } from "../../../apps/desktop/src/boot/bootStore";
+import type { ApplicationManifest } from "./applications";
+import { ApplicationRegistry } from "./applications/ApplicationRegistry";
 import { ServiceRegistry } from "./services/serviceRegistry";
 
 export class Kernel {
+    public readonly applications = new ApplicationRegistry();
+
     private readonly services = new ServiceRegistry();
 
-    async initialize() {
+    constructor() { }
+
+    registerApplication(application: ApplicationManifest) {
+        this.applications.register(application);
+    }
+
+    async initialize(
+        onProgress: (state: BootState) => void,
+    ): Promise<void> {
+        onProgress(BootState.InitializeKernel);
+
+        await this.initializeServices();
+
+        onProgress(BootState.LoadFilesystem);
+
+        await this.mountFilesystem();
+
+        onProgress(BootState.LoadPackages);
+
+        await this.loadApplications();
+
+        onProgress(BootState.Login);
+
+        await this.restoreSession();
+
+        onProgress(BootState.Desktop);
+    }
+
+    private async initializeServices() {
         await this.services.initializeAll();
     }
 
-    get registry() {
-        return this.services;
+    private async mountFilesystem() { }
+
+    private async loadApplications() {
+        // implemented later
     }
+
+    private async restoreSession() { }
 }
