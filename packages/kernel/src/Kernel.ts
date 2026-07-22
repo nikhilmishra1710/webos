@@ -1,10 +1,14 @@
 import { BootState } from "../../../apps/desktop/src/boot/bootStore";
 import type { ApplicationManifest } from "./applications";
 import { ApplicationRegistry } from "./applications/ApplicationRegistry";
+import { ApplicationRuntime } from "./runtime/ApplicationRuntime";
 import { ServiceRegistry } from "./services/serviceRegistry";
+import { ProcessManager } from "./process/ProcessManager"
 
 export class Kernel {
     public readonly applications = new ApplicationRegistry();
+    public readonly processManager = new ProcessManager();
+    public readonly runtime = new ApplicationRuntime(this.applications, this.processManager);
 
     private readonly services = new ServiceRegistry();
 

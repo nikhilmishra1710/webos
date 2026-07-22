@@ -19,7 +19,8 @@ export function StartMenu({ kernel, onClose }: Props) {
                     <button
                         key={app.id}
                         onClick={() => {
-                            console.log('Launch', app.id);
+                            const result = kernel.runtime.launch(app.id);
+                            console.log(result.processId)
                             onClose();
                         }}
                         className='flex flex-col items-center justify-center rounded-xl bg-white/5 p-4 hover:bg-white/10 transition'
