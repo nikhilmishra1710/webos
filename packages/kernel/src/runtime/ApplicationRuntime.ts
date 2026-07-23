@@ -28,16 +28,8 @@ export class ApplicationRuntime {
             this.processManager.spawn(application.id);
 
         this.windowManager.create({
-            id: crypto.randomUUID(),
             processId: process.pid,
             title: application.name,
-            x: 120,
-            y: 120,
-            width: 700,
-            height: 500,
-            focused: true,
-            minimized: false,
-            maximized: false,
         });
 
         return {

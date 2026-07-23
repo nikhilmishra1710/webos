@@ -1,34 +1,74 @@
 import type { Window } from "./Window";
 import { EventBus } from "../eventManager/EventBus";
+import { WindowState } from "./WindowState";
+import { WindowEvents } from "./WindowEvents";
+
+export interface CreateWindowOptions {
+  processId: number;
+  title: string;
+}
 
 export class WindowManager {
-    private readonly windows = new Map<string, Window>();
-    private readonly eventBus;
+  private readonly windows = new Map<string, Window>();
+  private readonly eventBus;
+  private nextZIndex = 1;
 
-    constructor(
-        eventBus: EventBus
-    ) {
-        this.eventBus = eventBus
+  constructor(eventBus: EventBus) {
+    this.eventBus = eventBus;
+  }
+
+  create(options: CreateWindowOptions): void {
+    const window: Window = {
+      id: crypto.randomUUID(),
+      processId: options.processId,
+      title: options.title,
+      x: 120,
+      y: 120,
+      width: 700,
+      height: 500,
+      state: WindowState.Normal,
+      focused: true,
+      zIndex: this.nextZIndex++,
+    };
+
+    this.windows.set(window.id, window);
+    this.focus(window.id);
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
+
+  remove(id: string): void {
+    this.windows.delete(id);
+
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
+
+  get(id: string): Window | undefined {
+    return this.windows.get(id);
+  }
+
+  list(): readonly Window[] {
+    return [...this.windows.values()];
+  }
+
+  focus(id: string): void {
+    const window = this.get(id);
+    if (!window) return;
+    window.focused = true;
+    window.zIndex = this.nextZIndex++;
+    this.windows.set(id, window);
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
+
+  move(id: string, position: { x: number; y: number }) {
+    const window = this.windows.get(id);
+
+    if (!window) {
+      return;
     }
 
-    create(window: Window) {
-        this.windows.set(window.id, window);
+    window.x = position.x;
+    window.y = position.y;
 
-        this.eventBus.publish(
-            "window.changed",
-            window,
-        );
-    }
-
-    remove(id: string): void {
-        this.windows.delete(id);
-    }
-
-    get(id: string): Window | undefined {
-        return this.windows.get(id);
-    }
-
-    list(): readonly Window[] {
-        return [...this.windows.values()];
-    }
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
 }

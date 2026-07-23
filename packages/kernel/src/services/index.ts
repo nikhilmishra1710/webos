@@ -1,1 +1,1 @@
-import { ServiceRegistry } from "./ServiceRegistry";
+export * from "./ServiceRegistry";
