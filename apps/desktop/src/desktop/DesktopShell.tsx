@@ -1,16 +1,14 @@
 import { useState } from 'react';
-import { Kernel } from '@nebula/kernel';
 import { Taskbar } from './Taskbar';
 import { StartMenu } from './StartMenu';
-import { WindowComponent } from "./Window";
+import { WindowHost } from "./WindowHost";
+import { useWindows } from "./hooks"
 
-interface Props {
-    kernel: Kernel;
-}
-
-export function DesktopShell({ kernel }: Props) {
+export function DesktopShell() {
     const [startOpen, setStartOpen] = useState(false);
-    const windows = kernel.windowManager.list();
+
+    const windows = useWindows();
+
     return (
         <main className='relative h-screen w-screen overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-black text-white'>
             {/* Wallpaper */}
@@ -18,7 +16,7 @@ export function DesktopShell({ kernel }: Props) {
 
             <>
                 {windows.map(window => (
-                    <WindowComponent
+                    <WindowHost
                         key={window.id}
                         window={window}
                     />
@@ -32,7 +30,6 @@ export function DesktopShell({ kernel }: Props) {
             {/* Start Menu */}
             {startOpen && (
                 <StartMenu
-                    kernel={kernel}
                     onClose={() => setStartOpen(false)}
                 />
             )}

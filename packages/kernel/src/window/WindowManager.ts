@@ -1,10 +1,23 @@
 import type { Window } from "./Window";
+import { EventBus } from "../eventManager/EventBus";
 
 export class WindowManager {
     private readonly windows = new Map<string, Window>();
+    private readonly eventBus;
 
-    create(window: Window): void {
+    constructor(
+        eventBus: EventBus
+    ) {
+        this.eventBus = eventBus
+    }
+
+    create(window: Window) {
         this.windows.set(window.id, window);
+
+        this.eventBus.publish(
+            "window.changed",
+            window,
+        );
     }
 
     remove(id: string): void {

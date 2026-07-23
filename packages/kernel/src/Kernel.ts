@@ -5,11 +5,13 @@ import { ApplicationRuntime } from "./runtime/ApplicationRuntime";
 import { ServiceRegistry } from "./services/ServiceRegistry";
 import { ProcessManager } from "./process/ProcessManager"
 import { WindowManager } from "./window/WindowManager"
+import { EventBus } from "./eventManager/EventBus"
 
 export class Kernel {
     public readonly applications = new ApplicationRegistry();
     public readonly processManager = new ProcessManager();
-    public readonly windowManager = new WindowManager();
+    public readonly eventBus = new EventBus();
+    public readonly windowManager = new WindowManager(this.eventBus);
     public readonly runtime = new ApplicationRuntime(this.applications, this.processManager, this.windowManager);
 
     private readonly services = new ServiceRegistry();

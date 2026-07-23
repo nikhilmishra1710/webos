@@ -1,13 +1,13 @@
-import { Kernel } from '@nebula/kernel';
+import { useKernel } from '../app/providers';
 
 interface Props {
-    kernel: Kernel;
     onClose: () => void;
 }
 
-export function StartMenu({ kernel, onClose }: Props) {
+export function StartMenu({ onClose }: Props) {
+    const kernel = useKernel();
     const applications = kernel.applications.list();
-
+    console.log("applications", applications)
     return (
         <div className='absolute bottom-16 left-3 w-80 rounded-2xl border border-white/10 bg-slate-900/95 p-4 backdrop-blur-xl shadow-2xl'>
             <div className='mb-4'>
