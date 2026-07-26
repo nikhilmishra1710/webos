@@ -1,4 +1,4 @@
-import type { Window } from "./Window";
+import type { Window, WindowRestoreDetails } from "./Window";
 import { EventBus } from "../eventManager/EventBus";
 import { WindowState } from "./WindowState";
 import { WindowEvents } from "./WindowEvents";
@@ -6,6 +6,7 @@ import { WindowEvents } from "./WindowEvents";
 export interface CreateWindowOptions {
     processId: number;
     title: string;
+    icon?: React.ComponentType;
 }
 
 export class WindowManager {
@@ -29,6 +30,8 @@ export class WindowManager {
             state: WindowState.Normal,
             focused: true,
             zIndex: this.nextZIndex++,
+            icon: options.icon,
+            restore: { x: 120, y: 120, width: 700, height: 500 },
         };
 
         this.windows.set(window.id, window);
@@ -55,7 +58,6 @@ export class WindowManager {
         if (!window) return;
         window.focused = true;
         window.zIndex = this.nextZIndex++;
-        this.windows.set(id, window);
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 
@@ -80,7 +82,8 @@ export class WindowManager {
         }
 
         window.state = WindowState.Minimized;
-
+        window.restore = this.makeRestoreSnapshot(window);
+        window.focused = false;
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 
@@ -92,10 +95,48 @@ export class WindowManager {
         }
 
         window.state = WindowState.Maximized;
+        window.restore = this.makeRestoreSnapshot(window);
         window.x = 0;
         window.y = 0;
         window.height = 1200;
         window.width = 800;
         this.eventBus.publish(WindowEvents.Changed, null);
+    }
+
+    private makeRestoreSnapshot(window: Window): WindowRestoreDetails {
+        return {
+            x: window.x,
+            y: window.y,
+            height: window.height,
+            width: window.width,
+        };
+    }
+
+    restore(id: string) {
+        const window = this.windows.get(id);
+
+        if (!window) return;
+
+        window.x = window.restore.x;
+        window.y = window.restore.y;
+        window.height = window.restore.height;
+        window.width = window.restore.width;
+
+        this.eventBus.publish(WindowEvents.Changed, null);
+    }
+
+    toggleMinimise(id: string) {
+        const window = this.windows.get(id);
+
+        if (!window) return;
+
+        if (window.state === WindowState.Minimized) {
+            window.state = WindowState.Normal;
+            this.restore(id);
+            this.focus(id);
+        } else {
+            window.state = WindowState.Minimized;
+            this.minimize(id);
+        }
     }
 }

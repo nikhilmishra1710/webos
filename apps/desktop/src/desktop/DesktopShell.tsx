@@ -16,11 +16,11 @@ export function DesktopShell() {
             <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top,#3b82f6,transparent_40%)]" />
 
             <>
-                {windows.map((window) => {
-                    console.log("Window state:", window.state);
-                    if (window.state !== WindowState.Minimized)
-                        return <WindowHost key={window.id} window={window} />;
-                })}
+                {windows
+                    .filter((window) => window.state !== WindowState.Minimized)
+                    .map((window) => (
+                        <WindowHost key={window.id} window={window} />
+                    ))}
             </>
             {/* Desktop Area */}
             <div className="absolute inset-0 p-6">

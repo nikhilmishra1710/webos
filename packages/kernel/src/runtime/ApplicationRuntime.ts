@@ -33,6 +33,7 @@ export class ApplicationRuntime {
         this.windowManager.create({
             processId: process.pid,
             title: application.name,
+            icon: application.icon,
         });
 
         return {

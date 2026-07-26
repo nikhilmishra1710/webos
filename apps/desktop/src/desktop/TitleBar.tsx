@@ -29,17 +29,18 @@ export function TitleBar({ window }: TitleBarProps) {
                         -
                     </div>
 
-                    {window.state === WindowState.Maximized ? (
-                        <button>||=|</button>
-                    ) : (
-                        <button
-                            onClick={() => {
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (window.state === WindowState.Maximized) {
+                                kernel.windowManager.restore(window.id);
+                            } else {
                                 kernel.windowManager.maximize(window.id);
-                            }}
-                        >
-                            |=|
-                        </button>
-                    )}
+                            }
+                        }}
+                    >
+                        {window.state === WindowState.Maximized ? "❐" : "□"}
+                    </button>
                     <button
                         onClick={() => {
                             kernel.runtime.closeWindow(window.id);

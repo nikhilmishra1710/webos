@@ -1,5 +1,12 @@
 import { WindowState } from "./WindowState";
 
+export interface WindowRestoreDetails {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
 export interface Window {
     id: string;
     processId: number;
@@ -11,4 +18,6 @@ export interface Window {
     focused: boolean;
     state: WindowState;
     zIndex: number;
+    icon?: React.ComponentType;
+    restore: WindowRestoreDetails
 }

@@ -1,22 +1,28 @@
 import { useEffect, useState } from "react";
+import { useWindows } from "./hooks";
+import { TaskBarItem } from "./TaskBarItem";
+import { WindowState } from "@nebula/kernel";
 
 interface Props {
     startOpen: boolean;
     onToggleStart: () => void;
 }
 
-export function Taskbar({ startOpen, onToggleStart }: Props) {
-    const [dateTime, setDateTime] = useState(new Date().toLocaleTimeString());
+function Clock() {
+    const [dateTime, setDateTime] = useState(new Date().toLocaleString());
 
     useEffect(() => {
-        // Set up a timer to update the time every 1000 milliseconds (1 second)
         const timer = setInterval(() => {
             setDateTime(new Date().toLocaleString());
         }, 1000);
-
-        // Cleanup function: clears the timer if the component unmounts
         return () => clearInterval(timer);
-    }, []); // Empty array ensures this effect only runs once on mount
+    }, []);
+
+    return <div className="text-sm text-white/70">{dateTime}</div>;
+}
+
+export function Taskbar({ startOpen, onToggleStart }: Props) {
+    const windows = useWindows();
 
     return (
         <div className="absolute bottom-0 left-0 right-0 h-14 border-t border-white/10 bg-black/60 backdrop-blur-md">
@@ -28,9 +34,19 @@ export function Taskbar({ startOpen, onToggleStart }: Props) {
                     <span className="font-bold">N</span>
                 </button>
 
-                <div className="flex-1" />
+                <div className="flex-1">
+                    {windows.map((window) => (
+                        <TaskBarItem
+                            key={window.id}
+                            windowId={window.id}
+                            title={window.title}
+                            focused={window.focused}
+                            icon={window.icon}
+                        />
+                    ))}
+                </div>
 
-                <div className="text-sm text-white/70">{dateTime}</div>
+                <Clock />
             </div>
         </div>
     );
