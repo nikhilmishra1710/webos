@@ -71,4 +71,31 @@ export class WindowManager {
 
     this.eventBus.publish(WindowEvents.Changed, null);
   }
+
+  minimize(id: string) {
+    const window = this.windows.get(id);
+
+    if (!window) {
+      return;
+    }
+
+    window.state = WindowState.Minimized;
+
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
+
+  maximize(id: string) {
+    const window = this.windows.get(id);
+
+    if (!window) {
+      return;
+    }
+
+    window.state = WindowState.Maximized;
+    window.x = 0;
+    window.y = 0;
+    window.height = 1200;
+    window.width = 800;
+    this.eventBus.publish(WindowEvents.Changed, null);
+  }
 }

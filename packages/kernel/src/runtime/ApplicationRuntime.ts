@@ -36,4 +36,8 @@ export class ApplicationRuntime {
             processId: process.pid,
         };
     }
+
+    closeWindow(id: string) {
+        this.windowManager.remove(id);
+    }
 }

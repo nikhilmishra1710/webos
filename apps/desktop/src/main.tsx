@@ -1,5 +1,4 @@
 import ReactDOM from "react-dom/client";
-
 import App from "./app/App";
 import { KernelProvider } from "./app/providers";
 import { Kernel } from "@nebula/kernel";

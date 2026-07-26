@@ -1,7 +1,7 @@
 import type { Window } from "@nebula/kernel/src/window/Window";
 import type { ReactNode } from "react";
 import { useKernel } from "../app/providers/KernelProvider";
-import { useWindowDrag } from "./hooks/useWindowDrag";
+import { TitleBar } from "./TitleBar";
 
 interface WindowFrameProps {
   children: ReactNode;
@@ -10,7 +10,6 @@ interface WindowFrameProps {
 
 function WindowFrame({ children, window }: WindowFrameProps) {
   const kernel = useKernel();
-  const drag = useWindowDrag(window);
   return (
     <div
       style={{
@@ -23,14 +22,7 @@ function WindowFrame({ children, window }: WindowFrameProps) {
       }}
       onPointerDown={() => kernel.windowManager.focus(window.id)}
     >
-      <header
-        onPointerDown={drag.onPointerDown}
-        onPointerMove={drag.onPointerMove}
-        onPointerUp={drag.onPointerUp}
-      >
-        {window.title}
-      </header>
-
+      <TitleBar window={window} />
       <main>{children}</main>
     </div>
   );

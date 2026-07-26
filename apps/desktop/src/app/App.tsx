@@ -1,4 +1,4 @@
-
+import "./App.css"
 import { BootLoader } from "../boot/BootLoader";
 
 

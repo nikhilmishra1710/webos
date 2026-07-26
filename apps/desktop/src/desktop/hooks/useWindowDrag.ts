@@ -23,7 +23,6 @@ export function useWindowDrag(window: Window) {
   });
 
   const onPointerDown: PointerEventHandler<HTMLElement> = (event) => {
-    kernel.windowManager.focus(window.id);
 
     dragState.current = {
       pointerX: event.clientX,
