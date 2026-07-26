@@ -1,7 +1,7 @@
 export const WindowState = {
-  Normal: "normal",
-  Minimized: "Minimized",
-  Maximized: "Maximized",
+    Normal: "normal",
+    Minimized: "Minimized",
+    Maximized: "Maximized",
 } as const;
 
 // Extract the type so you can still use `WindowState` as a type annotation

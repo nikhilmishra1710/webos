@@ -7,11 +7,8 @@ import { registerApplications } from "./applications/registerApplications";
 const kernel = new Kernel();
 registerApplications(kernel);
 
-
-ReactDOM.createRoot(
-  document.getElementById("root")!
-).render(
-  <KernelProvider kernel={kernel}>
-    <App />
-  </KernelProvider>
+ReactDOM.createRoot(document.getElementById("root")!).render(
+    <KernelProvider kernel={kernel}>
+        <App />
+    </KernelProvider>,
 );

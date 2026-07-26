@@ -1,2 +1,2 @@
 export * from "./Kernel";
-export * from "./window"
+export * from "./window";

@@ -4,98 +4,98 @@ import { WindowState } from "./WindowState";
 import { WindowEvents } from "./WindowEvents";
 
 export interface CreateWindowOptions {
-  processId: number;
-  title: string;
+    processId: number;
+    title: string;
 }
 
 export class WindowManager {
-  private readonly windows = new Map<string, Window>();
-  private readonly eventBus;
-  private nextZIndex = 1;
+    private readonly windows = new Map<string, Window>();
+    private readonly eventBus;
+    private nextZIndex = 1;
 
-  constructor(eventBus: EventBus) {
-    this.eventBus = eventBus;
-  }
-
-  create(options: CreateWindowOptions): void {
-    const window: Window = {
-      id: crypto.randomUUID(),
-      processId: options.processId,
-      title: options.title,
-      x: 120,
-      y: 120,
-      width: 700,
-      height: 500,
-      state: WindowState.Normal,
-      focused: true,
-      zIndex: this.nextZIndex++,
-    };
-
-    this.windows.set(window.id, window);
-    this.focus(window.id);
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
-
-  remove(id: string): void {
-    this.windows.delete(id);
-
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
-
-  get(id: string): Window | undefined {
-    return this.windows.get(id);
-  }
-
-  list(): readonly Window[] {
-    return [...this.windows.values()];
-  }
-
-  focus(id: string): void {
-    const window = this.get(id);
-    if (!window) return;
-    window.focused = true;
-    window.zIndex = this.nextZIndex++;
-    this.windows.set(id, window);
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
-
-  move(id: string, position: { x: number; y: number }) {
-    const window = this.windows.get(id);
-
-    if (!window) {
-      return;
+    constructor(eventBus: EventBus) {
+        this.eventBus = eventBus;
     }
 
-    window.x = position.x;
-    window.y = position.y;
+    create(options: CreateWindowOptions): void {
+        const window: Window = {
+            id: crypto.randomUUID(),
+            processId: options.processId,
+            title: options.title,
+            x: 120,
+            y: 120,
+            width: 700,
+            height: 500,
+            state: WindowState.Normal,
+            focused: true,
+            zIndex: this.nextZIndex++,
+        };
 
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
-
-  minimize(id: string) {
-    const window = this.windows.get(id);
-
-    if (!window) {
-      return;
+        this.windows.set(window.id, window);
+        this.focus(window.id);
+        this.eventBus.publish(WindowEvents.Changed, null);
     }
 
-    window.state = WindowState.Minimized;
+    remove(id: string): void {
+        this.windows.delete(id);
 
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
-
-  maximize(id: string) {
-    const window = this.windows.get(id);
-
-    if (!window) {
-      return;
+        this.eventBus.publish(WindowEvents.Changed, null);
     }
 
-    window.state = WindowState.Maximized;
-    window.x = 0;
-    window.y = 0;
-    window.height = 1200;
-    window.width = 800;
-    this.eventBus.publish(WindowEvents.Changed, null);
-  }
+    get(id: string): Window | undefined {
+        return this.windows.get(id);
+    }
+
+    list(): readonly Window[] {
+        return [...this.windows.values()];
+    }
+
+    focus(id: string): void {
+        const window = this.get(id);
+        if (!window) return;
+        window.focused = true;
+        window.zIndex = this.nextZIndex++;
+        this.windows.set(id, window);
+        this.eventBus.publish(WindowEvents.Changed, null);
+    }
+
+    move(id: string, position: { x: number; y: number }) {
+        const window = this.windows.get(id);
+
+        if (!window) {
+            return;
+        }
+
+        window.x = position.x;
+        window.y = position.y;
+
+        this.eventBus.publish(WindowEvents.Changed, null);
+    }
+
+    minimize(id: string) {
+        const window = this.windows.get(id);
+
+        if (!window) {
+            return;
+        }
+
+        window.state = WindowState.Minimized;
+
+        this.eventBus.publish(WindowEvents.Changed, null);
+    }
+
+    maximize(id: string) {
+        const window = this.windows.get(id);
+
+        if (!window) {
+            return;
+        }
+
+        window.state = WindowState.Maximized;
+        window.x = 0;
+        window.y = 0;
+        window.height = 1200;
+        window.width = 800;
+        this.eventBus.publish(WindowEvents.Changed, null);
+    }
 }

@@ -1,8 +1,4 @@
-import {
-    createContext,
-    useContext,
-    type ReactNode,
-} from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
 import { Kernel } from "@nebula/kernel";
 
@@ -13,10 +9,7 @@ interface KernelProviderProps {
     children: ReactNode;
 }
 
-export function KernelProvider({
-    kernel,
-    children,
-}: KernelProviderProps) {
+export function KernelProvider({ kernel, children }: KernelProviderProps) {
     return (
         <KernelContext.Provider value={kernel}>
             {children}
@@ -28,9 +21,7 @@ export function useKernel(): Kernel {
     const kernel = useContext(KernelContext);
 
     if (!kernel) {
-        throw new Error(
-            "useKernel must be used inside KernelProvider."
-        );
+        throw new Error("useKernel must be used inside KernelProvider.");
     }
 
     return kernel;

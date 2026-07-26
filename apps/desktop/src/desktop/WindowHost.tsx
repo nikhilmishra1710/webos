@@ -1,15 +1,14 @@
-import React from 'react'
-import { useKernel } from '../app/providers';
-import type { Window } from '@nebula/kernel/src/window/Window';
-import WindowFrame from './WindowFrame';
+import { useKernel } from "../app/providers";
+import type { Window } from "@nebula/kernel/src/window/Window";
+import WindowFrame from "./WindowFrame";
 
 interface WindowHostProps {
-    window: Window
+    window: Window;
 }
 
 export function WindowHost({ window }: WindowHostProps) {
     const kernel = useKernel();
-    console.log(window.processId)
+    console.log(window.processId);
     const process = kernel.processManager.get(window.processId);
     console.log(process);
     if (!process) return;
@@ -20,5 +19,5 @@ export function WindowHost({ window }: WindowHostProps) {
         <WindowFrame window={window}>
             <app.component />
         </WindowFrame>
-    )
+    );
 }

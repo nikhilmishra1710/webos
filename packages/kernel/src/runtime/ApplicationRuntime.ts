@@ -14,8 +14,12 @@ export class ApplicationRuntime {
     constructor(
         registry: ApplicationRegistry,
         processManager: ProcessManager,
-        windowManager: WindowManager
-    ) { this.registry = registry; this.processManager = processManager; this.windowManager = windowManager }
+        windowManager: WindowManager,
+    ) {
+        this.registry = registry;
+        this.processManager = processManager;
+        this.windowManager = windowManager;
+    }
 
     launch(id: string): LaunchResult {
         const application = this.registry.get(id);
@@ -24,8 +28,7 @@ export class ApplicationRuntime {
             throw new Error(`Unknown application "${id}"`);
         }
 
-        const process =
-            this.processManager.spawn(application.id);
+        const process = this.processManager.spawn(application.id);
 
         this.windowManager.create({
             processId: process.pid,

@@ -4,28 +4,28 @@ import { useKernel } from "../app/providers/KernelProvider";
 import { TitleBar } from "./TitleBar";
 
 interface WindowFrameProps {
-  children: ReactNode;
-  window: Window;
+    children: ReactNode;
+    window: Window;
 }
 
 function WindowFrame({ children, window }: WindowFrameProps) {
-  const kernel = useKernel();
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: window.x,
-        top: window.y,
-        width: window.width,
-        height: window.height,
-        zIndex: window.zIndex,
-      }}
-      onPointerDown={() => kernel.windowManager.focus(window.id)}
-    >
-      <TitleBar window={window} />
-      <main>{children}</main>
-    </div>
-  );
+    const kernel = useKernel();
+    return (
+        <div
+            style={{
+                position: "absolute",
+                left: window.x,
+                top: window.y,
+                width: window.width,
+                height: window.height,
+                zIndex: window.zIndex,
+            }}
+            onPointerDown={() => kernel.windowManager.focus(window.id)}
+        >
+            <TitleBar window={window} />
+            <main>{children}</main>
+        </div>
+    );
 }
 
 export default WindowFrame;

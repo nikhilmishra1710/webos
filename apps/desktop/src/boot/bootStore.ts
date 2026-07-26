@@ -10,16 +10,15 @@ export const BootState = {
 } as const;
 
 export const BootStateNames = [
-  "Loading",
-  "InitializeKernel",
-  "LoadFilesystem",
-  "LoadPackages",
-  "Login",
-  "Desktop"
+    "Loading",
+    "InitializeKernel",
+    "LoadFilesystem",
+    "LoadPackages",
+    "Login",
+    "Desktop",
 ] as const;
 
-export type BootState = typeof BootState[keyof typeof BootState];
-
+export type BootState = (typeof BootState)[keyof typeof BootState];
 
 interface BootStore {
     state: BootState;
