@@ -1,6 +1,6 @@
-import { DirectoryNode, Node } from "../FileSystemNode";
+import type { DirectoryNode, Node } from "../FileSystemNode";
 import { FileType } from "../FileType";
-import { StorageDriver } from "./StorageDriver";
+import type { StorageDriver } from "./StorageDriver";
 
 export class MemoryStorageDriver implements StorageDriver {
     private readonly nodes = new Map<string, Node>();

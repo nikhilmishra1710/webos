@@ -1,4 +1,4 @@
-import { Node } from "../FileSystemNode";
+import type { Node } from "../FileSystemNode";
 
 export interface StorageDriver {
     initialize(): Promise<void>;

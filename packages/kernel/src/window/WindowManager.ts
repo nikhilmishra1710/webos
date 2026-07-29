@@ -18,7 +18,7 @@ export class WindowManager {
         this.eventBus = eventBus;
     }
 
-    create(options: CreateWindowOptions): void {
+    create(options: CreateWindowOptions): Window {
         const window: Window = {
             id: crypto.randomUUID(),
             processId: options.processId,
@@ -37,6 +37,8 @@ export class WindowManager {
         this.windows.set(window.id, window);
         this.focus(window.id);
         this.eventBus.publish(WindowEvents.Changed, null);
+
+        return window
     }
 
     remove(id: string): void {

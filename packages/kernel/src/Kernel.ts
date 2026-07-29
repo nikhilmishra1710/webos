@@ -1,26 +1,37 @@
 import { BootState } from "../../../apps/desktop/src/boot/bootStore";
-import type { ApplicationManifest } from "./applications";
+import { type ApplicationManifest } from "./applications";
 import { ApplicationRegistry } from "./applications/ApplicationRegistry";
 import { ApplicationRuntime } from "./runtime/ApplicationRuntime";
 import { ServiceRegistry } from "./services/ServiceRegistry";
 import { ProcessManager } from "./process/ProcessManager";
 import { WindowManager } from "./window/WindowManager";
 import { EventBus } from "./eventManager/EventBus";
+import { FileSystemManager } from "./fileSystem";
 
 export class Kernel {
-    public readonly applications = new ApplicationRegistry();
-    public readonly processManager = new ProcessManager();
-    public readonly eventBus = new EventBus();
-    public readonly windowManager = new WindowManager(this.eventBus);
-    public readonly runtime = new ApplicationRuntime(
-        this.applications,
-        this.processManager,
-        this.windowManager,
-    );
+    public readonly applications: ApplicationRegistry;
+    public readonly processManager: ProcessManager;
+    public readonly eventBus: EventBus;
+    public readonly windowManager: WindowManager;
+    public readonly fileSystem: FileSystemManager;
+    public readonly runtime: ApplicationRuntime;
 
-    private readonly services = new ServiceRegistry();
+    private readonly services: ServiceRegistry;
 
-    constructor() {}
+    constructor() {
+        this.applications = new ApplicationRegistry();
+        this.processManager = new ProcessManager();
+        this.eventBus = new EventBus();
+        this.windowManager = new WindowManager(this.eventBus);
+        this.fileSystem = new FileSystemManager(this.eventBus);
+        this.runtime = new ApplicationRuntime(
+            this.applications,
+            this.processManager,
+            this.windowManager,
+            this.fileSystem,
+        );
+        this.services = new ServiceRegistry();
+    }
 
     registerApplication(application: ApplicationManifest) {
         this.applications.register(application);

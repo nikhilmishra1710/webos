@@ -1,6 +1,7 @@
 import { useKernel } from "../app/providers";
 import type { Window } from "@nebula/kernel/src/window/Window";
 import WindowFrame from "./WindowFrame";
+import { ApplicationProvider } from "./ApplicationProvider";
 
 interface WindowHostProps {
     window: Window;
@@ -9,15 +10,19 @@ interface WindowHostProps {
 export function WindowHost({ window }: WindowHostProps) {
     const kernel = useKernel();
     console.log(window.processId);
-    const process = kernel.processManager.get(window.processId);
-    console.log(process);
-    if (!process) return;
-    const app = kernel.applications.get(process.applicationId);
-    console.log(app);
-    if (!app) return;
+
+    const running = kernel.runtime.getRunningApplication(window.id);
+    if (!running) {
+        return null;
+    }
+
+    const Component = running.application.component;
+
     return (
         <WindowFrame window={window}>
-            <app.component />
+            <ApplicationProvider context={running.context}>
+                <Component />
+            </ApplicationProvider>
         </WindowFrame>
     );
 }

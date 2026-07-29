@@ -10,12 +10,22 @@ export interface FileSystemNode {
 }
 
 export interface FileNode extends FileSystemNode {
-    type: FileType.File;
+    type: typeof FileType.File;
     content: string;
 }
 
 export interface DirectoryNode extends FileSystemNode {
-    type: FileType.Directory;
+    type: typeof FileType.Directory;
+}
+
+export interface DirectoryEntry {
+    id: string;
+    name: string;
+    type: FileType;
+    parentId: string | null;
+    createdAt: Date;
+    modifiedAt: Date;
+    path: string;
 }
 
 export type Node = FileNode | DirectoryNode;

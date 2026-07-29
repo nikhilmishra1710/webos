@@ -1,11 +1,21 @@
-import { DirectoryNode, FileNode, Node } from "./FileSystemNode";
+import type { EventBus } from "../eventManager/EventBus";
+
+import { FileSystemEvents } from "./FileSystemEvents";
+import type {
+    DirectoryEntry,
+    DirectoryNode,
+    FileNode,
+    Node,
+} from "./FileSystemNode";
 import { FileType } from "./FileType";
 import { MemoryStorageDriver } from "./storageDriver";
 
 export class FileSystemManager {
     private readonly storageDriver = new MemoryStorageDriver();
+    private readonly eventBus;
 
-    constructor() {
+    constructor(eventBus: EventBus) {
+        this.eventBus = eventBus;
         this.storageDriver.initialize();
     }
 
@@ -75,6 +85,30 @@ export class FileSystemManager {
         };
     }
 
+    async getPath(id: string): Promise<string> {
+        const parts: string[] = [];
+
+        let current = await this.storageDriver.get(id);
+
+        if (!current) {
+            throw new Error(`Node "${id}" not found.`);
+        }
+
+        while (current.parentId !== null) {
+            parts.push(current.name);
+
+            const parent = await this.storageDriver.get(current.parentId);
+
+            if (!parent) {
+                throw new Error(`Parent "${current.parentId}" not found.`);
+            }
+
+            current = parent;
+        }
+
+        return "/" + parts.reverse().join("/");
+    }
+
     async mkdir(path: string) {
         const { parent, name } = await this.resolveParent(path);
 
@@ -88,6 +122,7 @@ export class FileSystemManager {
         };
 
         this.storageDriver.create(node);
+        this.eventBus.publish(FileSystemEvents.Changed, null);
     }
 
     async touch(path: string) {
@@ -104,6 +139,7 @@ export class FileSystemManager {
         };
 
         this.storageDriver.create(node);
+        this.eventBus.publish(FileSystemEvents.Changed, null);
     }
 
     async writeFile(path: string, content: string) {
@@ -118,6 +154,7 @@ export class FileSystemManager {
         node.modifiedAt = new Date();
 
         this.storageDriver.update(node);
+        this.eventBus.publish(FileSystemEvents.Changed, null);
     }
 
     async readFile(path: string): Promise<string> {
@@ -140,9 +177,10 @@ export class FileSystemManager {
         }
 
         await this.storageDriver.delete(node.id);
+        this.eventBus.publish(FileSystemEvents.Changed, null);
     }
 
-    async list(path: string): Promise<readonly Node[]> {
+    async list(path: string): Promise<readonly DirectoryEntry[]> {
         const node = await this.resolve(path);
         if (!node) return [];
 
@@ -152,6 +190,18 @@ export class FileSystemManager {
 
         const files = await this.storageDriver.listChildren(node.id);
 
-        return files;
+        const directoryNodes: DirectoryEntry[] = await Promise.all(
+            files.map(async (file) => ({
+                id: file.id,
+                name: file.name,
+                type: file.type,
+                parentId: file.parentId,
+                createdAt: file.createdAt,
+                modifiedAt: file.modifiedAt,
+                path: await this.getPath(file.id),
+            })),
+        );
+
+        return Object.freeze(directoryNodes);
     }
 }
