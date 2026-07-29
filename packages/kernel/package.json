@@ -1,7 +1,17 @@
 {
-  "name": "@nebula/kernel",
-  "version": "0.0.1",
-  "private": true,
-  "type": "module",
-  "main": "./src/index.ts"
+    "name": "@nebula/kernel",
+    "version": "0.0.1",
+    "private": true,
+    "type": "module",
+    "main": "./src/index.ts",
+    "scripts": {
+        "test": "vitest",
+        "test:run": "vitest run",
+        "test:coverage": "vitest run --coverage"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "^4.1.10",
+        "typescript": "~6.0.3",
+        "vitest": "^4.1.10"
+    }
 }

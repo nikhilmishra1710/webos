@@ -29,6 +29,26 @@ export class ProcessManager {
         process.state = ProcessState.Terminated;
     }
 
+    suspend(pid: number): void {
+        const process = this.processes.get(pid);
+
+        if (!process) {
+            return;
+        }
+
+        process.state = ProcessState.Suspended;
+    }
+
+    resume(pid: number): void {
+        const process = this.processes.get(pid);
+
+        if (!process) {
+            return;
+        }
+
+        process.state = ProcessState.Running;
+    }
+
     get(pid: number): Process | undefined {
         return this.processes.get(pid);
     }
