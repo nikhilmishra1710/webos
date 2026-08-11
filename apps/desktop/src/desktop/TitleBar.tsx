@@ -43,7 +43,7 @@ export function TitleBar({ window }: TitleBarProps) {
                     </button>
                     <button
                         onClick={() => {
-                            kernel.runtime.closeWindow(window.id);
+                            kernel.runtime.kill(window.processId);
                         }}
                     >
                         X

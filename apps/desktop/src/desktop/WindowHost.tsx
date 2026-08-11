@@ -11,7 +11,7 @@ export function WindowHost({ window }: WindowHostProps) {
     const kernel = useKernel();
     console.log(window.processId);
 
-    const running = kernel.runtime.getRunningApplication(window.id);
+    const running = kernel.runtime.getRunningApplication(window.processId);
     if (!running) {
         return null;
     }

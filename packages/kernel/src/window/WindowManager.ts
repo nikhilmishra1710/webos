@@ -43,7 +43,6 @@ export class WindowManager {
 
     remove(id: string): void {
         this.windows.delete(id);
-
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 
