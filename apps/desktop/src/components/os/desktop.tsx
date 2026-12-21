@@ -18,8 +18,7 @@ import {
   X,
 } from "lucide-react"
 import type { Window } from "@nebula/kernel"
-import type { AppId } from "@/data/portfolio"
-import { apps, appLabel, portfolio } from "@/data/portfolio"
+import { apps, portfolio } from "@/data/portfolio"
 import { useKernel } from "@/app/providers/KernelProvider"
 import { useWindows } from "@/desktop/hooks"
 import { useOSStore } from "./store"
@@ -117,7 +116,7 @@ export function Desktop() {
 
   return (
     <main
-      className={`desktop ${themeClass} ${accentClass} ${wallpaperClass} ${motionClass}`}
+      className={`desktop font-sans antialiased ${themeClass} ${accentClass} ${wallpaperClass} ${motionClass}`}
       onContextMenu={(e) => {
         if (
           (e.target as HTMLElement).closest(
@@ -290,15 +289,18 @@ export function Desktop() {
           <div>
             {[...windows]
               .sort((a: Window, b: Window) => b.zIndex - a.zIndex)
-              .map((w: Window) => (
-                <span
-                  className={w.id === active?.id ? "selected" : ""}
-                  key={w.id}
-                >
-                  <AppIcon id={w.id} />
-                  {appLabel(w.id as AppId)}
-                </span>
-              ))}
+              .map((w: Window) => {
+                const Icon = w.icon ?? (() => <span>◻</span>)
+                return (
+                  <span
+                    className={w.id === active?.id ? "selected" : ""}
+                    key={w.id}
+                  >
+                    <Icon size={16} />
+                    {w.title}
+                  </span>
+                )
+              })}
           </div>
         </div>
       )}
@@ -323,22 +325,27 @@ export function Desktop() {
         </button>
         <span className="task-divider" />
         <div className="task-apps">
-          {windows.map((w: Window) => (
-            <button
-              key={w.id}
-              className={`task-app ${
-                active?.id === w.id && w.state !== "Minimized" ? "active" : ""
-              }`}
-              onClick={() =>
-                active?.id === w.id && w.state !== "Minimized"
-                  ? kernel.windowManager.minimize(w.id)
-                  : kernel.windowManager.focus(w.id)
-              }
-            >
-              <AppIcon id={w.id} size={16} />
-              <span>{appLabel(w.id as AppId)}</span>
-            </button>
-          ))}
+          {windows.map((w: Window) => {
+            const Icon = w.icon ?? (() => <span className="accent-text">&#9632;</span>)
+            return (
+              <button
+                key={w.id}
+                className={`task-app ${
+                  active?.id === w.id && w.state !== "Minimized" ? "active" : ""
+                }`}
+                onClick={() =>
+                  active?.id === w.id && w.state !== "Minimized"
+                    ? kernel.windowManager.minimize(w.id)
+                    : kernel.windowManager.focus(w.id)
+                }
+              >
+                <span className="task-app-icon">
+                  {Icon ? <Icon size={16} strokeWidth={1.4} /> : <span className="accent-text">&#9632;</span>}
+                </span>
+                <span>{w.title}</span>
+              </button>
+            )
+          })}
         </div>
         <div className="tray">
           <button className="resume-download" onClick={downloadResume}>

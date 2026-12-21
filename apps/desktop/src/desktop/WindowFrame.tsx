@@ -12,6 +12,7 @@ function WindowFrame({ children, window }: WindowFrameProps) {
     const kernel = useKernel();
     return (
         <div
+            className="os-window"
             style={{
                 position: "absolute",
                 left: window.x,
@@ -23,7 +24,7 @@ function WindowFrame({ children, window }: WindowFrameProps) {
             onPointerDown={() => kernel.windowManager.focus(window.id)}
         >
             <TitleBar window={window} />
-            <main>{children}</main>
+            <main className="window-body">{children}</main>
         </div>
     );
 }

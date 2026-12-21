@@ -11,26 +11,25 @@ export function TitleBar({ window }: TitleBarProps) {
     const drag = useWindowDrag(window);
     return (
         <div>
-            <div className="flex justify-between">
-                <div
-                    className="flex"
-                    onPointerDown={drag.onPointerDown}
-                    onPointerMove={drag.onPointerMove}
-                    onPointerUp={drag.onPointerUp}
-                >
-                    {window.title}
+            <header className="window-bar" onPointerDown={(e) => drag.onPointerDown(e)} onPointerMove={drag.onPointerMove} onPointerUp={drag.onPointerUp}>
+                <div className="window-title">
+                    <span className="window-app-icon">
+                        {window.icon ? <window.icon size={15} strokeWidth={1.6} /> : <span className="accent-text">&#9632;</span>}
+                    </span>
+                    <span>{window.title}</span>
+                    <span className="window-path">/ application</span>
                 </div>
-                <div className="flex gap-2">
-                    <div
-                        onClick={() => {
-                            kernel.windowManager.minimize(window.id);
-                        }}
-                    >
-                        -
-                    </div>
-
+                <div className="window-actions">
                     <button
-                        type="button"
+                        className="desktop-control"
+                        aria-label="Minimize"
+                        onClick={() => kernel.windowManager.minimize(window.id)}
+                    >
+                        <span>&#8722;</span>
+                    </button>
+                    <button
+                        className="desktop-control"
+                        aria-label={window.state === WindowState.Maximized ? "Restore" : "Maximize"}
                         onClick={() => {
                             if (window.state === WindowState.Maximized) {
                                 kernel.windowManager.restore(window.id);
@@ -39,17 +38,17 @@ export function TitleBar({ window }: TitleBarProps) {
                             }
                         }}
                     >
-                        {window.state === WindowState.Maximized ? "❐" : "□"}
+                        {window.state === WindowState.Maximized ? "&#9000;" : "&#9633;"}
                     </button>
                     <button
-                        onClick={() => {
-                            kernel.runtime.kill(window.processId);
-                        }}
+                        className="desktop-control"
+                        aria-label="Close"
+                        onClick={() => kernel.runtime.kill(window.processId)}
                     >
-                        X
+                        <span>&#10006;</span>
                     </button>
                 </div>
-            </div>
+            </header>
         </div>
     );
 }
