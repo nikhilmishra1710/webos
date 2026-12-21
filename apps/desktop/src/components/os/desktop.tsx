@@ -1,0 +1,373 @@
+'use client'
+
+import { useEffect, useState } from "react"
+import {
+  Activity,
+  ArrowDownToLine,
+  ChevronDown,
+  Code2,
+  LayoutGrid,
+  Moon,
+  MoreHorizontal,
+  Search,
+  Settings,
+  SquareTerminal,
+  Sun,
+  UserRound,
+  WandSparkles,
+  X,
+} from "lucide-react"
+import type { Window } from "@nebula/kernel"
+import type { AppId } from "@/data/portfolio"
+import { apps, appLabel, portfolio } from "@/data/portfolio"
+import { useKernel } from "@/app/providers/KernelProvider"
+import { useWindows } from "@/desktop/hooks"
+import { useOSStore } from "./store"
+import { DesktopCompanions } from "./desktop-companions"
+import { WindowHost } from "@/desktop/WindowHost"
+import { downloadResume } from "@/lib/resume"
+
+const iconMap: Record<string, typeof UserRound> = {
+  welcome: UserRound,
+  projects: LayoutGrid,
+  explorer: SquareTerminal,
+  terminal: SquareTerminal,
+  architecture: Activity,
+  resume: UserRound,
+  notepad: UserRound,
+  contact: UserRound,
+  settings: Settings,
+  taskmanager: Activity,
+  "request-flow": MoreHorizontal,
+  bytecode: Activity,
+  playground: WandSparkles,
+}
+
+export function AppIcon({ id, size = 20 }: { id: string; size?: number }) {
+  const Icon = iconMap[id] || UserRound
+  return <Icon size={size} strokeWidth={1.6} />
+}
+
+export function Desktop() {
+  const kernel = useKernel()
+  const windows: readonly Window[] = useWindows()
+  const uiSettings = useOSStore((s) => s)
+  const setUI = useOSStore((s) => s.setSettings)
+
+  const [menu, setMenu] = useState(false)
+  const [search, setSearch] = useState("")
+  const [context, setContext] = useState<{ x: number; y: number } | null>(null)
+  const [switcher, setSwitcher] = useState(false)
+  const [time, setTime] = useState("")
+
+  const active = windows.find((w: Window) => w.focused)
+
+  useEffect(() => {
+    const tick = () =>
+      setTime(
+        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      )
+    tick()
+    const clock = setInterval(tick, 30000)
+    return () => clearInterval(clock)
+  }, [])
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.code === "Space") {
+        e.preventDefault()
+        setMenu((m) => !m)
+        setContext(null)
+      } else if (e.key === "Escape") {
+        setMenu(false)
+        setContext(null)
+        setSwitcher(false)
+      } else if (e.altKey && e.key === "Tab") {
+        e.preventDefault()
+        setSwitcher(true)
+        const list = [...windows].sort((a: Window, b: Window) => b.zIndex - a.zIndex)
+        if (list.length) {
+          const i = list.findIndex((w: Window) => w.id === active?.id)
+          kernel.windowManager.focus(list[(i + 1) % list.length].id)
+        }
+      }
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.key === "Alt") setSwitcher(false)
+    }
+    window.addEventListener("keydown", down)
+    window.addEventListener("keyup", up)
+    return () => {
+      window.removeEventListener("keydown", down)
+      window.removeEventListener("keyup", up)
+    }
+  }, [windows, active, kernel])
+
+  const launch = (id: string) => {
+    kernel.runtime.launch(id)
+    setMenu(false)
+    setContext(null)
+    setSearch("")
+  }
+
+  const themeClass = uiSettings.theme === "dark" ? "theme-dark" : "theme-light"
+  const accentClass = `accent-${uiSettings.accent}`
+  const wallpaperClass = `wallpaper-${uiSettings.wallpaper}`
+  const motionClass = !uiSettings.motion ? "reduce-motion" : ""
+
+  return (
+    <main
+      className={`desktop ${themeClass} ${accentClass} ${wallpaperClass} ${motionClass}`}
+      onContextMenu={(e) => {
+        if (
+          (e.target as HTMLElement).closest(
+            ".os-window, .taskbar, .start-menu",
+          )
+        )
+          return
+        e.preventDefault()
+        setContext({
+          x: Math.min(e.clientX, window.innerWidth - 210),
+          y: Math.min(e.clientY, window.innerHeight - 190),
+        })
+      }}
+      onPointerDown={(e) => {
+        if (!(e.target as HTMLElement).closest(".context-menu"))
+          setContext(null)
+      }}
+    >
+      <div className="desktop-top">
+        <div className="top-brand">
+          <span className="brand-mark small">
+            <Code2 size={16} />
+          </span>
+          <strong>
+            PORTFOLIO<span className="accent-text">.OS</span>
+          </strong>
+          <span className="top-divider" />
+          <span className="top-subtitle">A DEVELOPER WORKSPACE</span>
+        </div>
+        <div className="top-right">
+          <span className="status-dot" /> SYSTEM ONLINE{" "}
+          <span className="top-divider" />
+          <span>{portfolio.name.toUpperCase()}</span>
+        </div>
+      </div>
+      <div className="desktop-icons" aria-label="Desktop apps">
+        {apps.slice(0, 8).map((app, index: number) => (
+          <button
+            key={app.id}
+            className="desktop-icon"
+            onDoubleClick={() => launch(app.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") launch(app.id)
+            }}
+            onClick={() => {
+              if (window.innerWidth < 768) launch(app.id)
+            }}
+          >
+            <span className={`desktop-icon-art icon-${index}`}>
+              <AppIcon id={app.id} size={24} />
+            </span>
+            <span>{app.label}</span>
+          </button>
+        ))}
+      </div>
+      <aside className="workspace-widget" aria-label="Workspace status">
+        <div className="widget-header">
+          <span className="tiny-label">WORKSPACE / STATUS</span>
+          <Activity size={15} aria-hidden="true" />
+        </div>
+        <div className="widget-state">
+          <span className="status-dot" />
+          <strong>Workspace ready</strong>
+        </div>
+        <div className="widget-rows">
+          <div>
+            <span>Open apps</span>
+            <strong>{windows.length.toString().padStart(2, "0")}</strong>
+          </div>
+          <div>
+            <span>Appearance</span>
+            <strong>{uiSettings.theme}</strong>
+          </div>
+        </div>
+        <div className="widget-footer">
+          LOCAL SESSION <span>●</span>
+        </div>
+      </aside>
+      <DesktopCompanions
+        showByte={uiSettings.showByte}
+        showDuck={uiSettings.showDuck}
+        active={active?.id ?? null}
+        setUI={setUI}
+      />
+      {windows.map((w: Window) => (
+        <WindowHost key={w.id} window={w} />
+      ))}
+      {menu && (
+        <div className="start-menu" role="dialog" aria-label="App launcher">
+          <div className="menu-head">
+            <div>
+              <span className="tiny-label">YOUR WORKSPACE</span>
+              <h2>
+                Explore apps<span className="accent-text">.</span>
+              </h2>
+            </div>
+            <button
+              aria-label="Close app launcher"
+              onClick={() => setMenu(false)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <label className="search-box">
+            <Search size={17} />
+            <input
+              autoFocus
+              aria-label="Search applications"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search applications..."
+            />
+            <kbd>ESC</kbd>
+          </label>
+          <div className="menu-label">
+            ALL APPLICATIONS
+            <span>
+              {apps.filter((a) =>
+                a.label.toLowerCase().includes(search.toLowerCase()),
+              ).length}
+              APPS
+            </span>
+          </div>
+          <div className="app-grid">
+            {apps
+              .filter((a) =>
+                a.label.toLowerCase().includes(search.toLowerCase()),
+              )
+              .map((app) => (
+                <button key={app.id} onClick={() => launch(app.id)}>
+                  <span className="menu-app-icon">
+                    <AppIcon id={app.id} />
+                  </span>
+                  <span>
+                    <strong>{app.label}</strong>
+                    <small>{app.description}</small>
+                  </span>
+                </button>
+              ))}
+          </div>
+          <div className="menu-footer">
+            <span>
+              <span className="status-dot" /> All systems operational
+            </span>
+            <span>v 1.0.0</span>
+          </div>
+        </div>
+      )}
+      {context && (
+        <div
+          className="context-menu"
+          role="menu"
+          style={{ left: context.x, top: context.y }}
+        >
+          <span>DESKTOP</span>
+          <button role="menuitem" onClick={() => launch("projects")}>
+            <LayoutGrid size={16} /> Open projects
+          </button>
+          <button role="menuitem" onClick={() => launch("terminal")}>
+            <SquareTerminal size={16} /> Open terminal
+          </button>
+          <button role="menuitem" onClick={() => launch("settings")}>
+            <Settings size={16} /> Personalize
+          </button>
+        </div>
+      )}
+      {switcher && (
+        <div className="switcher" role="status">
+          <span className="tiny-label">SWITCH APPLICATION</span>
+          <div>
+            {[...windows]
+              .sort((a: Window, b: Window) => b.zIndex - a.zIndex)
+              .map((w: Window) => (
+                <span
+                  className={w.id === active?.id ? "selected" : ""}
+                  key={w.id}
+                >
+                  <AppIcon id={w.id} />
+                  {appLabel(w.id as AppId)}
+                </span>
+              ))}
+          </div>
+        </div>
+      )}
+      <button
+        className="mobile-launcher"
+        aria-label="Open app launcher"
+        onClick={() => setMenu(true)}
+      >
+        <LayoutGrid size={22} />
+      </button>
+      <footer className="taskbar">
+        <button
+          className={`start-button ${menu ? "selected" : ""}`}
+          onClick={() => setMenu(!menu)}
+          aria-expanded={menu}
+        >
+          <span className="start-logo">
+            <LayoutGrid size={17} />
+          </span>
+          <strong>Start</strong>
+          <ChevronDown size={13} />
+        </button>
+        <span className="task-divider" />
+        <div className="task-apps">
+          {windows.map((w: Window) => (
+            <button
+              key={w.id}
+              className={`task-app ${
+                active?.id === w.id && w.state !== "Minimized" ? "active" : ""
+              }`}
+              onClick={() =>
+                active?.id === w.id && w.state !== "Minimized"
+                  ? kernel.windowManager.minimize(w.id)
+                  : kernel.windowManager.focus(w.id)
+              }
+            >
+              <AppIcon id={w.id} size={16} />
+              <span>{appLabel(w.id as AppId)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="tray">
+          <button className="resume-download" onClick={downloadResume}>
+            <ArrowDownToLine size={15} />
+            <span>Download resume</span>
+          </button>
+          <span className="task-divider" />
+          <button
+            aria-label={`Switch to ${
+              uiSettings.theme === "dark" ? "light" : "dark"
+            } theme`}
+            onClick={() =>
+              setUI({
+                theme: uiSettings.theme === "dark" ? "light" : "dark",
+              })
+            }
+          >
+            {uiSettings.theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <span className="tray-status">
+            <span className="status-dot" />
+          </span>
+          <span className="clock">
+            {time}
+            <small>LOCAL TIME</small>
+          </span>
+          <MoreHorizontal size={16} />
+        </div>
+      </footer>
+    </main>
+  )
+}

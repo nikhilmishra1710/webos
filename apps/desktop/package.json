@@ -13,6 +13,7 @@
     "@nebula/kernel": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tailwind-merge": "^3.7.3",
