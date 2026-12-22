@@ -249,6 +249,29 @@ a {
   background-repeat: no-repeat;
 }
 
+/* Wallpaper word with hover parallax */
+.wallpaper-word {
+  position: absolute;
+  right: -7px;
+  bottom: 94px;
+  font-size: clamp(85px, 13vw, 200px);
+  line-height: 0.78;
+  letter-spacing: -0.085em;
+  font-weight: 800;
+  color: transparent;
+  user-select: none;
+  pointer-events: auto;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wallpaper-word span {
+  color: color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+.wallpaper-word span:not(.accent-text) {
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
 .accent-text {
   color: var(--accent);
 }
@@ -406,10 +429,28 @@ a {
   width: 49px;
   height: 49px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: 15px 15px 15px 4px;
   color: var(--accent);
-  background: linear-gradient(145deg, var(--surface-2), var(--surface));
-  box-shadow: 0 5px 12px #0003;
+  background: linear-gradient(150deg, var(--surface-2), var(--surface));
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--background) 55%, transparent),
+    0 9px 16px color-mix(in srgb, var(--background) 22%, transparent);
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.desktop-icon:hover .desktop-icon-art {
+  transform: translateY(-4px) scale(1.04);
+  border-radius: 50%;
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--background) 45%, transparent);
+}
+
+.desktop-icon.is-selected .desktop-icon-art {
+  transform: none;
+  border-radius: 15px 15px 15px 4px;
 }
 
 /* Workspace widget */
@@ -420,9 +461,11 @@ a {
   width: 205px;
   padding: 16px;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface);
-  box-shadow: 0 15px 30px #0002;
+  border-radius: 12px 12px 12px 3px;
+  background: color-mix(in srgb, var(--surface) 91%, transparent);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--background) 45%, transparent),
+    0 14px 28px color-mix(in srgb, var(--background) 22%, transparent);
 }
 
 .widget-header,
@@ -559,6 +602,7 @@ a {
 }
 
 /* Window */
+/* Window */
 .os-window {
   position: absolute;
   display: flex;
@@ -567,14 +611,23 @@ a {
   min-height: 260px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: 13px 13px 13px 3px;
   overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: border-color 0.16s, box-shadow 0.16s;
+  box-shadow:
+    0 8px 0 color-mix(in srgb, var(--background) 48%, transparent),
+    0 24px 60px color-mix(in srgb, var(--background) 46%, transparent);
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .os-window.is-active {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow:
+    0 8px 0 color-mix(in srgb, var(--background) 48%, transparent),
+    0 24px 60px color-mix(in srgb, var(--background) 46%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .os-window.is-minimized {
@@ -589,6 +642,11 @@ a {
   width: 100% !important;
   height: calc(100% - 64px) !important;
   border-radius: 0;
+}
+
+.os-window.is-closing {
+  pointer-events: none;
+  animation: window-close 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .window-bar {
@@ -607,6 +665,10 @@ a {
 
 .window-bar:active {
   cursor: grabbing;
+}
+
+.window-bar:hover {
+  background: color-mix(in srgb, var(--surface-2) 95%, transparent);
 }
 
 .window-title,
@@ -644,11 +706,16 @@ a {
   place-items: center;
   border-radius: 5px;
   color: var(--muted);
+  transition: background 0.15s, color 0.15s, transform 0.1s;
 }
 
 .window-actions button:hover {
   background: var(--line);
   color: var(--foreground);
+}
+
+.window-actions button:active {
+  transform: scale(0.95);
 }
 
 .mobile-back {
@@ -785,8 +852,9 @@ a {
   padding: 22px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  border-radius: 12px 12px 12px 3px;
+  box-shadow:
+    0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
 
 .menu-head {
@@ -812,6 +880,12 @@ a {
   background: var(--surface-2);
   border-radius: 6px;
   color: var(--muted);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .search-box input {
@@ -849,6 +923,7 @@ a {
   background: transparent;
   border: none;
   cursor: pointer;
+  transition: background 0.15s;
 }
 
 .app-grid button:hover {
@@ -863,7 +938,7 @@ a {
   background: var(--surface-2);
   color: var(--accent);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 10px 10px 10px 3px;
   flex: none;
 }
 
@@ -896,12 +971,13 @@ a {
 .context-menu {
   position: absolute;
   z-index: 1200;
-  width: 190px;
-  padding: 8px;
+  width: 210px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: var(--shadow);
+  border-radius: 10px 10px 10px 3px;
+  box-shadow:
+    0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
 
 .context-menu > span {
@@ -924,6 +1000,7 @@ a {
   border: none;
   color: inherit;
   cursor: pointer;
+  transition: background 0.15s;
 }
 
 .context-menu button:hover {
@@ -951,8 +1028,9 @@ a {
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
+  border-radius: 10px 10px 10px 3px;
+  box-shadow:
+    0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
 
 .switcher > div {
@@ -970,6 +1048,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 10px;
+  transition: border-color 0.15s, color 0.15s;
 }
 
 .switcher > div .selected {
@@ -992,6 +1071,10 @@ a {
   background: color-mix(in srgb, var(--surface) 70%, var(--background));
   backdrop-filter: blur(18px);
   border-top: 1px solid var(--line);
+  border-radius: 15px 15px 15px 5px;
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--background) 48%, transparent),
+    0 18px 36px color-mix(in srgb, var(--background) 28%, transparent);
 }
 
 .start-button {
@@ -1002,14 +1085,16 @@ a {
   padding: 0 11px;
   border: 1px solid var(--line);
   background: var(--surface-2);
-  border-radius: 6px;
+  border-radius: 7px 7px 7px 2px;
   font-size: 12px;
   color: inherit;
+  transition: border-color 0.15s, transform 0.1s;
 }
 
 .start-button.selected,
 .start-button:hover {
   border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .start-logo {
@@ -1022,6 +1107,7 @@ a {
   width: 1px;
   background: var(--line);
   margin: 0 7px;
+  opacity: 0.7;
 }
 
 .task-apps {
@@ -1045,22 +1131,29 @@ a {
   background: transparent;
   border: none;
   cursor: pointer;
+  border-radius: 5px;
+  transition: background 0.15s, color 0.15s;
 }
 
 .task-app.active {
   color: var(--foreground);
-  background: var(--surface-2);
-  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface-2));
+  border-radius: 7px 7px 7px 2px;
 }
 
 .task-app.active:after {
   content: "";
-  height: 2px;
+  height: 3px;
   position: absolute;
   bottom: 0;
   left: 12px;
   right: 12px;
   background: var(--accent);
+  border-radius: 99px;
+}
+
+.task-app:hover:not(.active) {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
 
 .task-app svg {
@@ -1088,6 +1181,11 @@ a {
   background: none;
   border: none;
   cursor: pointer;
+  transition: color 0.15s;
+}
+
+.tray button:hover {
+  color: var(--accent);
 }
 
 .tray .resume-download {
@@ -1370,6 +1468,33 @@ a {
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: var(--shadow);
+  animation: bubble-fade-in 0.25s ease-out both;
+}
+
+@keyframes bubble-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes window-restore {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.os-window.is-restoring {
+  animation: window-restore 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .companion-bubble p {

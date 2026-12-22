@@ -1,6 +1,7 @@
 import type { Window } from "@nebula/kernel/src/window/Window";
 import { WindowState } from "@nebula/kernel";
 import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { useKernel } from "../app/providers/KernelProvider";
 import { TitleBar } from "./TitleBar";
 
@@ -11,6 +12,7 @@ interface WindowFrameProps {
 
 function WindowFrame({ children, window }: WindowFrameProps) {
     const kernel = useKernel();
+    const prevState = useRef(window.state);
 
     const startDrag = (event: React.PointerEvent, mode: string) => {
         if (
@@ -131,6 +133,11 @@ function WindowFrame({ children, window }: WindowFrameProps) {
     const isMinimized = window.state === WindowState.Minimized;
     const isMaximized = window.state === WindowState.Maximized;
     const isActive = window.focused && !isMinimized && !isMaximized;
+    const isRestoring = prevState.current === WindowState.Minimized && !isMinimized;
+
+    useEffect(() => {
+        prevState.current = window.state;
+    }, [window.state]);
 
     return (
         <div
@@ -139,6 +146,7 @@ function WindowFrame({ children, window }: WindowFrameProps) {
                 isMinimized ? "is-minimized" : "",
                 isMaximized ? "is-maximized" : "",
                 isActive ? "is-active" : "",
+                isRestoring ? "is-restoring" : "",
             ]
                 .filter(Boolean)
                 .join(" ")}

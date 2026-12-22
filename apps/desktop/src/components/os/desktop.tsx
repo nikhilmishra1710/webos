@@ -155,6 +155,15 @@ export function Desktop() {
           <span>{portfolio.name.toUpperCase()}</span>
         </div>
       </div>
+      <div className="wallpaper-word" onPointerMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect()
+        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20
+        const y = ((e.clientY - rect.top) / rect.height - 0.5) * 20
+        e.currentTarget.style.setProperty('--wallpaper-x', `${x}px`)
+        e.currentTarget.style.setProperty('--wallpaper-y', `${y}px`)
+      }}>
+        <span>PORTFOLIO<span className="accent-text">.OS</span></span>
+      </div>
       <div className="desktop-icons" aria-label="Desktop apps">
         {apps.slice(0, 8).map((app, index: number) => (
           <button
