@@ -192,51 +192,61 @@ a {
 
 .desktop.wallpaper-grid {
   background-image: linear-gradient(
-      color-mix(in srgb, var(--foreground) 3%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--foreground) 3%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     );
   background-size: 44px 44px;
+  background-position: center, center;
+  background-repeat: repeat, repeat;
 }
 
 .desktop.theme-dark.wallpaper-grid {
   background-image: linear-gradient(
-      color-mix(in srgb, var(--foreground) 2%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--foreground) 2%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     );
-  background-size: 56px 56px, 56px 56px;
+  background-size: 44px 44px;
   background-position: center, center;
   background-repeat: repeat, repeat;
 }
 
 .desktop.theme-dark.wallpaper-plain {
-  background-image: none;
+  background-image: url("/desktop-wallpaper.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .desktop.theme-light.wallpaper-grid {
   background-image: linear-gradient(
-      color-mix(in srgb, var(--foreground) 3%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       90deg,
-      color-mix(in srgb, var(--foreground) 3%, transparent) 1px,
+      color-mix(in srgb, var(--foreground) 8%, transparent) 1px,
       transparent 1px
     );
   background-size: 52px 52px;
+  background-position: center, center;
+  background-repeat: repeat, repeat;
 }
 
 .desktop.theme-light.wallpaper-plain {
-  background-image: none;
+  background-image: url("/desktop-wallpaper.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .accent-text {
@@ -378,6 +388,16 @@ a {
 
 .desktop-icon:hover {
   background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.desktop-icon.is-selected {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  border-radius: 8px;
+}
+
+.desktop-icon.is-selected .desktop-icon-art {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .desktop-icon-art {
@@ -908,6 +928,17 @@ a {
 
 .context-menu button:hover {
   background: var(--surface-2);
+}
+
+.context-menu-divider {
+  display: block;
+  padding: 4px 8px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 4px 0;
 }
 
 /* App switcher */
@@ -4004,4 +4035,62 @@ a {
 .toggle.on span {
   transform: translateX(18px);
   background: var(--accent-ink);
+}
+
+/* ===== Print Stylesheet ===== */
+@media print {
+  .desktop-companions,
+  .desktop-top,
+  .desktop-icons,
+  .wallpaper-word,
+  .wallpaper-caption,
+  .taskbar,
+  .window-bar,
+  .mobile-launcher,
+  .start-menu,
+  .context-menu,
+  .switcher,
+  .boot-screen {
+    display: none !important;
+  }
+
+  .desktop,
+  .os-window,
+  .window-body,
+  .resume-app {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .os-window:not(:has(.resume-app)) {
+    display: none !important;
+  }
+
+  .resume-toolbar {
+    display: none !important;
+  }
+
+  .resume-sheet {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .resume-sheet p,
+  .resume-sheet span {
+    color: #333 !important;
+  }
+
+  .resume-sheet h2,
+  .resume-sheet strong {
+    color: black !important;
+  }
 }

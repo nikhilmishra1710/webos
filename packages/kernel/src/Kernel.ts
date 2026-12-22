@@ -39,22 +39,30 @@ export class Kernel {
 
     async initialize(onProgress: (state: BootState) => void): Promise<void> {
         onProgress(BootState.InitializeKernel);
+        await this.sleep(400);
 
         await this.initializeServices();
 
         onProgress(BootState.LoadFilesystem);
+        await this.sleep(300);
 
         await this.mountFilesystem();
 
         onProgress(BootState.LoadPackages);
+        await this.sleep(300);
 
         await this.loadApplications();
 
         onProgress(BootState.Login);
+        await this.sleep(400);
 
         await this.restoreSession();
 
         onProgress(BootState.Desktop);
+    }
+
+    private sleep(ms: number): Promise<void> {
+        return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
     private async initializeServices() {

@@ -7,6 +7,8 @@ import {
   ChevronDown,
   Code2,
   LayoutGrid,
+  Maximize2,
+  Minus,
   Moon,
   MoreHorizontal,
   Search,
@@ -17,7 +19,7 @@ import {
   WandSparkles,
   X,
 } from "lucide-react"
-import type { Window } from "@nebula/kernel"
+import type { Window, WindowState } from "@nebula/kernel"
 import { apps, portfolio } from "@/data/portfolio"
 import { useKernel } from "@/app/providers/KernelProvider"
 import { useWindows } from "@/desktop/hooks"
@@ -60,6 +62,7 @@ export function Desktop() {
   const [time, setTime] = useState("")
 
   const active = windows.find((w: Window) => w.focused)
+  const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
 
   useEffect(() => {
     const tick = () =>
@@ -156,13 +159,24 @@ export function Desktop() {
         {apps.slice(0, 8).map((app, index: number) => (
           <button
             key={app.id}
-            className="desktop-icon"
-            onDoubleClick={() => launch(app.id)}
+            className={`desktop-icon ${selectedIcon === app.id ? "is-selected" : ""}`}
+            onDoubleClick={() => {
+              setSelectedIcon(null)
+              launch(app.id)
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") launch(app.id)
+              if (e.key === "Enter") {
+                setSelectedIcon(null)
+                launch(app.id)
+              }
             }}
             onClick={() => {
-              if (window.innerWidth < 768) launch(app.id)
+              if (window.innerWidth < 768) {
+                setSelectedIcon(null)
+                launch(app.id)
+              } else {
+                setSelectedIcon(app.id)
+              }
             }}
           >
             <span className={`desktop-icon-art icon-${index}`}>
@@ -280,6 +294,37 @@ export function Desktop() {
           </button>
           <button role="menuitem" onClick={() => launch("settings")}>
             <Settings size={16} /> Personalize
+          </button>
+          <span className="context-menu-divider">WINDOW</span>
+          <button
+            role="menuitem"
+            onClick={() => kernel.windowManager.minimize(active?.id ?? "welcome")}
+          >
+            <Minus size={16} /> Minimize window
+          </button>
+          <button
+            role="menuitem"
+            onClick={() => {
+              const win = windows.find((w) => w.focused)
+              if (win) {
+                if (win.state === WindowState.Maximized) {
+                  kernel.windowManager.restore(win.id)
+                } else {
+                  kernel.windowManager.maximize(win.id)
+                }
+              }
+            }}
+          >
+            <Maximize2 size={16} /> Maximize window
+          </button>
+          <button
+            role="menuitem"
+            onClick={() => {
+              const win = windows.find((w) => w.focused)
+              if (win) kernel.runtime.kill(win.processId)
+            }}
+          >
+            <X size={16} /> Close window
           </button>
         </div>
       )}
