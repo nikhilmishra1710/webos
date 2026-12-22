@@ -1,5 +1,4 @@
 import { useKernel } from "../app/providers";
-import { useWindowDrag } from "./hooks/useWindowDrag";
 import { WindowState, type Window } from "@nebula/kernel";
 
 interface TitleBarProps {
@@ -8,13 +7,13 @@ interface TitleBarProps {
 
 export function TitleBar({ window }: TitleBarProps) {
     const kernel = useKernel();
-    const drag = useWindowDrag(window);
+    const Icon = window.icon as React.ComponentType<{ size?: number; strokeWidth?: number }> | undefined
     return (
         <div>
-            <header className="window-bar" onPointerDown={(e) => drag.onPointerDown(e)} onPointerMove={drag.onPointerMove} onPointerUp={drag.onPointerUp}>
+            <header className="window-bar">
                 <div className="window-title">
                     <span className="window-app-icon">
-                        {window.icon ? <window.icon size={15} strokeWidth={1.6} /> : <span className="accent-text">&#9632;</span>}
+                        {Icon ? <Icon size={15} strokeWidth={1.6} /> : <span className="accent-text">◻</span>}
                     </span>
                     <span>{window.title}</span>
                     <span className="window-path">/ application</span>
@@ -23,13 +22,15 @@ export function TitleBar({ window }: TitleBarProps) {
                     <button
                         className="desktop-control"
                         aria-label="Minimize"
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => kernel.windowManager.minimize(window.id)}
                     >
-                        <span>&#8722;</span>
+                        <span>−</span>
                     </button>
                     <button
                         className="desktop-control"
                         aria-label={window.state === WindowState.Maximized ? "Restore" : "Maximize"}
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => {
                             if (window.state === WindowState.Maximized) {
                                 kernel.windowManager.restore(window.id);
@@ -38,14 +39,15 @@ export function TitleBar({ window }: TitleBarProps) {
                             }
                         }}
                     >
-                        {window.state === WindowState.Maximized ? "&#9000;" : "&#9633;"}
+                        {window.state === WindowState.Maximized ? "❐" : "□"}
                     </button>
                     <button
                         className="desktop-control"
                         aria-label="Close"
+                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => kernel.runtime.kill(window.processId)}
                     >
-                        <span>&#10006;</span>
+                        <span>✕</span>
                     </button>
                 </div>
             </header>

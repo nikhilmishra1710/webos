@@ -57,12 +57,19 @@ export class WindowManager {
     focus(id: string): void {
         const window = this.get(id);
         if (!window) return;
+        if (window.state === WindowState.Minimized) {
+            window.state = WindowState.Normal;
+            window.x = window.restore.x;
+            window.y = window.restore.y;
+            window.width = window.restore.width;
+            window.height = window.restore.height;
+        }
         window.focused = true;
         window.zIndex = this.nextZIndex++;
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 
-    move(id: string, position: { x: number; y: number }) {
+    move(id: string, position: { x: number; y: number; width?: number; height?: number }) {
         const window = this.windows.get(id);
 
         if (!window) {
@@ -71,6 +78,8 @@ export class WindowManager {
 
         window.x = position.x;
         window.y = position.y;
+        if (position.width !== undefined) window.width = position.width;
+        if (position.height !== undefined) window.height = position.height;
 
         this.eventBus.publish(WindowEvents.Changed, null);
     }
@@ -99,8 +108,9 @@ export class WindowManager {
         window.restore = this.makeRestoreSnapshot(window);
         window.x = 0;
         window.y = 0;
-        window.height = 1200;
-        window.width = 800;
+        window.width = globalThis.innerWidth;
+        window.height = globalThis.innerHeight - 64;
+        this.focus(id);
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 
@@ -118,11 +128,12 @@ export class WindowManager {
 
         if (!window) return;
 
+        window.state = WindowState.Normal;
         window.x = window.restore.x;
         window.y = window.restore.y;
         window.height = window.restore.height;
         window.width = window.restore.width;
-
+        this.focus(id);
         this.eventBus.publish(WindowEvents.Changed, null);
     }
 

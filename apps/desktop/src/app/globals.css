@@ -3925,3 +3925,83 @@ a {
   clip-path: inset(50%);
   border: 0;
 }
+
+/* ===== Settings App ===== */
+.settings-page {
+  padding-top: 38px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.setting-row strong {
+  font-size: 13px;
+}
+
+.setting-row p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  margin: 0 0 5px 0;
+}
+
+.segmented {
+  display: flex;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px;
+}
+
+.segmented button {
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  border-radius: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.segmented button.selected {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.toggle {
+  width: 42px;
+  height: 24px;
+  border-radius: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  display: inline-block;
+}
+
+.toggle span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--foreground);
+  transition: transform 0.15s;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+}
+
+.toggle.on {
+  background: var(--accent);
+}
+
+.toggle.on span {
+  transform: translateX(18px);
+  background: var(--accent-ink);
+}

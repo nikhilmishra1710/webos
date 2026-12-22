@@ -12,6 +12,7 @@ import { Resume } from "@/components/apps/resume"
 import { Terminal } from "@/components/apps/terminal"
 import { Explorer } from "@/components/apps/explorer"
 import { Notepad } from "@/components/apps/notepad"
+import { SettingsApp } from "@/components/apps/settings"
 import { ContactApp } from "@/components/apps/contact"
 import { Architecture } from "@/components/apps/architecture"
 import { RequestFlow } from "@/components/apps/request-flow"
@@ -104,7 +105,7 @@ export function registerApplications(kernel: Kernel) {
     id: "settings",
     name: "Settings",
     version: "1.0.0",
-    component: TaskManager,
+    component: SettingsApp,
     icon: appIcons.settings,
   })
 

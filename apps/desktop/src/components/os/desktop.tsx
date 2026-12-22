@@ -290,13 +290,13 @@ export function Desktop() {
             {[...windows]
               .sort((a: Window, b: Window) => b.zIndex - a.zIndex)
               .map((w: Window) => {
-                const Icon = w.icon ?? (() => <span>◻</span>)
+                const WinIcon = w.icon as React.ComponentType<{ size?: number; strokeWidth?: number }> | undefined
                 return (
                   <span
                     className={w.id === active?.id ? "selected" : ""}
                     key={w.id}
                   >
-                    <Icon size={16} />
+                    {WinIcon ? <WinIcon size={16} strokeWidth={1.6} /> : <span className="accent-text">&#9632;</span>}
                     {w.title}
                   </span>
                 )
@@ -326,7 +326,7 @@ export function Desktop() {
         <span className="task-divider" />
         <div className="task-apps">
           {windows.map((w: Window) => {
-            const Icon = w.icon ?? (() => <span className="accent-text">&#9632;</span>)
+            const WinIcon = w.icon as React.ComponentType<{ size?: number; strokeWidth?: number }> | undefined
             return (
               <button
                 key={w.id}
@@ -340,7 +340,7 @@ export function Desktop() {
                 }
               >
                 <span className="task-app-icon">
-                  {Icon ? <Icon size={16} strokeWidth={1.4} /> : <span className="accent-text">&#9632;</span>}
+                  {WinIcon ? <WinIcon size={16} strokeWidth={1.4} /> : <span className="accent-text">&#9632;</span>}
                 </span>
                 <span>{w.title}</span>
               </button>
