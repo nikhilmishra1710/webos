@@ -5,12 +5,11 @@ import { ApplicationProvider } from "./ApplicationProvider";
 
 interface WindowHostProps {
     window: Window;
-    onWindowContextMenu: (e: React.PointerEvent, windowId: string) => void;
+    onWindowContextMenu: (e: React.MouseEvent, windowId: string) => void;
 }
 
 export function WindowHost({ window, onWindowContextMenu }: WindowHostProps) {
     const kernel = useKernel();
-    console.log(window.processId);
 
     const running = kernel.runtime.getRunningApplication(window.processId);
     if (!running) {

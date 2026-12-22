@@ -1,6 +1,6 @@
 import { useRef } from "react";
 
-import type { Window, WindowState } from "@nebula/kernel";
+import { WindowState, type Window } from "@nebula/kernel";
 
 import { useKernel } from "../../app/providers";
 
@@ -65,7 +65,7 @@ export function useWindowDrag(window: Window) {
             });
         };
 
-        const onUp = (e: PointerEvent) => {
+        const onUp = () => {
             dragState.current.dragging = false;
             globalThis.removeEventListener("pointermove", onMove);
             globalThis.removeEventListener("pointerup", onUp);

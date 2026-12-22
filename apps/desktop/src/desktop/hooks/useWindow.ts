@@ -9,11 +9,8 @@ export function useWindows(): readonly Window[] {
 
     const [windows, setWindows] = useState(() => kernel.windowManager.list());
 
-    console.log("Starting useWindows");
-
     useEffect(() => {
         const refresh = () => {
-            console.log("Refreshing");
             setWindows(kernel.windowManager.list());
         };
 

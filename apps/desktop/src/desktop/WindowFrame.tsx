@@ -8,14 +8,14 @@ import { TitleBar } from "./TitleBar";
 interface WindowFrameProps {
     children: ReactNode;
     window: Window;
-    onWindowContextMenu: (e: React.PointerEvent, windowId: string) => void;
+    onWindowContextMenu: (e: React.MouseEvent, windowId: string) => void;
 }
 
 function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps) {
     const kernel = useKernel();
     const prevState = useRef(window.state);
 
-    const startDrag = (event: React.PointerEvent, mode: string) => {
+    const startDrag = (event: React.MouseEvent, mode: string) => {
         if (
             event.button !== 0 ||
             window.state === WindowState.Maximized ||
@@ -133,7 +133,7 @@ function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps
 
     const isMinimized = window.state === WindowState.Minimized;
     const isMaximized = window.state === WindowState.Maximized;
-    const isActive = window.focused && !isMinimized && !isMaximized;
+    const isActive = window.focused && !isMinimized;
     const isRestoring = prevState.current === WindowState.Minimized && !isMinimized;
 
     useEffect(() => {
@@ -159,6 +159,7 @@ function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps
                 height: window.height,
                 zIndex: window.zIndex,
             }}
+            data-window-id={window.id}
             onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button")) return;
                 kernel.windowManager.focus(window.id);

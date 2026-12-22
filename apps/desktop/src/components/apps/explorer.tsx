@@ -37,14 +37,23 @@ export function Explorer() {
     loadEntries()
   }, [loadEntries])
 
+  const launch = (id: string) => {
+    kernel.runtime.launch(id)
+  }
+
   const enter = (entry: Entry) => {
     if (entry.type === "folder") {
       setPath(entry.path)
+      return
     }
-  }
-
-  const launch = (id: string) => {
-    kernel.runtime.launch(id)
+    if (entry.path === "/about.md") launch("welcome")
+    else if (entry.path === "/resume.pdf") launch("resume")
+    else if (entry.path === "/contact.txt") launch("contact")
+    else if (entry.path === "/notes/readme.txt") launch("notepad")
+    else if (entry.path.startsWith("/projects/")) {
+      const id = entry.name.replace(/\.md$/, "")
+      launch(`project:${id}`)
+    }
   }
 
   return (

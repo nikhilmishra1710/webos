@@ -4,22 +4,31 @@ import { useEffect, useState } from "react"
 import {
   Activity,
   ArrowDownToLine,
+  Blocks,
   ChevronDown,
   Code2,
+  Contact,
+  Cpu,
+  FileText,
+  Folder,
+  FolderKanban,
   LayoutGrid,
   Maximize2,
   Minus,
   Moon,
   MoreHorizontal,
+  Network,
   Search,
   Settings,
   SquareTerminal,
+  StickyNote,
   Sun,
   UserRound,
   WandSparkles,
   X,
 } from "lucide-react"
-import type { Window, WindowState } from "@nebula/kernel"
+import { WindowState } from "@nebula/kernel"
+import type { Window } from "@nebula/kernel"
 import { apps, portfolio } from "@/data/portfolio"
 import { useKernel } from "@/app/providers/KernelProvider"
 import { useWindows } from "@/desktop/hooks"
@@ -27,25 +36,26 @@ import { useOSStore } from "./store"
 import { DesktopCompanions } from "./desktop-companions"
 import { WindowHost } from "@/desktop/WindowHost"
 import { downloadResume } from "@/lib/resume"
+import { closeWindow } from "@/lib/closeWindow"
 
 const iconMap: Record<string, typeof UserRound> = {
   welcome: UserRound,
-  projects: LayoutGrid,
-  explorer: SquareTerminal,
+  projects: FolderKanban,
+  explorer: Folder,
   terminal: SquareTerminal,
-  architecture: Activity,
-  resume: UserRound,
-  notepad: UserRound,
-  contact: UserRound,
+  architecture: Blocks,
+  resume: FileText,
+  notepad: StickyNote,
+  contact: Contact,
   settings: Settings,
   taskmanager: Activity,
-  "request-flow": MoreHorizontal,
-  bytecode: Activity,
+  "request-flow": Network,
+  bytecode: Cpu,
   playground: WandSparkles,
 }
 
 export function AppIcon({ id, size = 20 }: { id: string; size?: number }) {
-  const Icon = iconMap[id] || UserRound
+  const Icon = iconMap[id.startsWith("project:") ? "projects" : id] ?? UserRound
   return <Icon size={size} strokeWidth={1.6} />
 }
 
@@ -64,6 +74,9 @@ export function Desktop() {
 
   const active = windows.find((w: Window) => w.focused)
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
+  const activeAppId = active
+    ? kernel.runtime.getRunningApplication(active.processId)?.application.id ?? null
+    : null
 
   useEffect(() => {
     const tick = () =>
@@ -84,6 +97,7 @@ export function Desktop() {
       } else if (e.key === "Escape") {
         setMenu(false)
         setContext(null)
+        setWindowContext(null)
         setSwitcher(false)
       } else if (e.altKey && e.key === "Tab") {
         e.preventDefault()
@@ -106,6 +120,31 @@ export function Desktop() {
     }
   }, [windows, active, kernel])
 
+  useEffect(() => {
+    const resize = () => {
+      if (window.innerWidth < 768) return
+      windows.forEach((w: Window) => {
+        if (w.state === WindowState.Maximized) return
+        const maxH = window.innerHeight - 64
+        const width = Math.min(w.width, window.innerWidth)
+        const height = Math.min(w.height, maxH)
+        const x = Math.max(0, Math.min(w.x, window.innerWidth - width))
+        const y = Math.max(0, Math.min(w.y, maxH - height))
+        if (
+          x !== w.x ||
+          y !== w.y ||
+          width !== w.width ||
+          height !== w.height
+        ) {
+          kernel.windowManager.move(w.id, { x, y, width, height })
+        }
+      })
+    }
+    resize()
+    window.addEventListener("resize", resize)
+    return () => window.removeEventListener("resize", resize)
+  }, [windows, kernel])
+
   const launch = (id: string) => {
     kernel.runtime.launch(id)
     setMenu(false)
@@ -113,7 +152,7 @@ export function Desktop() {
     setSearch("")
   }
 
-  const onWindowContextMenu = (e: React.PointerEvent, windowId: string) => {
+  const onWindowContextMenu = (e: React.MouseEvent, windowId: string) => {
     e.preventDefault()
     e.stopPropagation()
     setWindowContext({
@@ -145,10 +184,20 @@ export function Desktop() {
         })
       }}
       onPointerDown={(e) => {
+        if (!(e.target as HTMLElement).closest(".desktop-icon"))
+          setSelectedIcon(null)
         if (!(e.target as HTMLElement).closest(".context-menu"))
           setContext(null)
         if (!(e.target as HTMLElement).closest(".context-menu"))
           setWindowContext(null)
+        if (
+          menu &&
+          window.innerWidth < 768 &&
+          !(e.target as HTMLElement).closest(".start-menu") &&
+          !(e.target as HTMLElement).closest(".mobile-launcher")
+        ) {
+          setMenu(false)
+        }
       }}
     >
       <div className="desktop-top">
@@ -234,7 +283,7 @@ export function Desktop() {
       <DesktopCompanions
         showByte={uiSettings.showByte}
         showDuck={uiSettings.showDuck}
-        active={active?.id ?? null}
+        active={activeAppId}
         setUI={setUI}
       />
       {windows.map((w: Window) => (
@@ -356,7 +405,7 @@ export function Desktop() {
             onClick={() => {
               const win = windows.find((w) => w.id === windowContext.windowId)
               if (win) {
-                kernel.runtime.kill(win.processId)
+                closeWindow(kernel, win.id, win.processId)
               }
               setWindowContext(null)
             }}
@@ -389,7 +438,7 @@ export function Desktop() {
       <button
         className="mobile-launcher"
         aria-label="Open app launcher"
-        onClick={() => setMenu(true)}
+        onClick={() => setMenu((m) => !m)}
       >
         <LayoutGrid size={22} />
       </button>

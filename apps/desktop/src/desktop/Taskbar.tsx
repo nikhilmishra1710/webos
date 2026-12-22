@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useWindows } from "./hooks";
 import { TaskBarItem } from "./TaskBarItem";
-import { WindowState } from "@nebula/kernel";
 
 interface Props {
     startOpen: boolean;
@@ -21,7 +20,7 @@ function Clock() {
     return <div className="text-sm text-white/70">{dateTime}</div>;
 }
 
-export function Taskbar({ startOpen, onToggleStart }: Props) {
+export function Taskbar({ onToggleStart }: Props) {
     const windows = useWindows();
 
     return (

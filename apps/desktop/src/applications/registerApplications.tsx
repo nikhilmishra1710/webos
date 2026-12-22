@@ -1,6 +1,20 @@
 import { Kernel } from "@nebula/kernel"
 
-import { Activity, LayoutGrid, MoreHorizontal, SquareTerminal, UserRound, WandSparkles, Settings } from "lucide-react"
+import {
+  Activity,
+  Blocks,
+  Contact,
+  Cpu,
+  FileText,
+  Folder,
+  FolderKanban,
+  Network,
+  Settings,
+  SquareTerminal,
+  StickyNote,
+  UserRound,
+  WandSparkles,
+} from "lucide-react"
 
 import { CalculatorApp } from "./calculator"
 import { FileSystemInspector } from "./fileSystemInspector"
@@ -22,17 +36,17 @@ import { portfolio } from "@/data/portfolio"
 
 const appIcons: Record<string, typeof UserRound> = {
   welcome: UserRound,
-  projects: LayoutGrid,
-  explorer: SquareTerminal,
+  projects: FolderKanban,
+  explorer: Folder,
   terminal: SquareTerminal,
-  architecture: Activity,
-  resume: UserRound,
-  notepad: UserRound,
-  contact: UserRound,
+  architecture: Blocks,
+  resume: FileText,
+  notepad: StickyNote,
+  contact: Contact,
   settings: Settings,
   taskmanager: Activity,
-  "request-flow": MoreHorizontal,
-  bytecode: Activity,
+  "request-flow": Network,
+  bytecode: Cpu,
   playground: WandSparkles,
 }
 

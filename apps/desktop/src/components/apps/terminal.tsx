@@ -41,22 +41,49 @@ export function Terminal() {
                 (e) => e.name + (e.type === FileType.Directory ? "/" : "")
               )
               .join("    ")
-            setLines((l) => [...l, names])
+            setLines((l) => [
+              ...l,
+              `visitor@portfolio:${cwd}$ ${raw}`,
+              ...(names ? [names] : []),
+            ])
           })
           return
         }
         case "cd": {
           const path = resolvePath(cwd, arg || "/")
-          void fs.list(path).then(() => {
-            setCwd(path)
-          })
+          void fs
+            .list(path)
+            .then(() => {
+              setCwd(path)
+              setLines((l) => [...l, `visitor@portfolio:${cwd}$ ${raw}`])
+            })
+            .catch(() => {
+              setLines((l) => [
+                ...l,
+                `visitor@portfolio:${cwd}$ ${raw}`,
+                `cd: no such directory: ${arg}`,
+              ])
+            })
           return
         }
         case "cat": {
           const filePath = resolvePath(cwd, arg)
-          void fs.readFile(filePath).then((content) => {
-            setLines((l) => [...l, content || `cat: file not found: ${arg}`])
-          })
+          void fs
+            .readFile(filePath)
+            .then((content) => {
+              setLines((l) => [
+                ...l,
+                `visitor@portfolio:${cwd}$ ${raw}`,
+                content || `cat: file not found: ${arg}`,
+              ])
+            })
+            .catch(() => {
+              setLines((l) => [
+                ...l,
+                `visitor@portfolio:${cwd}$ ${raw}`,
+                `cat: file not found: ${arg}`,
+              ])
+            })
           return
         }
         case "whoami":

@@ -3,7 +3,6 @@ import {
     FileSystemEvents,
     FileType,
     type DirectoryEntry,
-    type Node,
 } from "@nebula/kernel";
 
 import { useKernel } from "../../app/providers/KernelProvider";

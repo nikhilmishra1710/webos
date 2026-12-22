@@ -29,6 +29,7 @@ export class Kernel {
             this.processManager,
             this.windowManager,
             this.fileSystem,
+            this.eventBus,
         );
         this.services = new ServiceRegistry();
     }

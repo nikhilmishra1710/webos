@@ -19,5 +19,6 @@ export interface Window {
     state: WindowState;
     zIndex: number;
     icon?: React.ComponentType;
-    restore: WindowRestoreDetails
+    restore: WindowRestoreDetails;
+    minimizedFrom?: WindowState;
 }

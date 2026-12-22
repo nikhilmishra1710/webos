@@ -3,6 +3,8 @@ import { ApplicationRegistry } from "../applications/ApplicationRegistry";
 import { FileSystemAPI, FileSystemManager } from "../fileSystem";
 import type { ProcessManager } from "../process/ProcessManager";
 import type { WindowManager } from "../window/WindowManager";
+import { WindowEvents } from "../window/WindowEvents";
+import { EventBus } from "../eventManager/EventBus";
 import { ApplicationAPI } from "./RuntimeApi";
 import type {
     RunningApplication,
@@ -18,6 +20,7 @@ export class ApplicationRuntime {
     private readonly processManager: ProcessManager;
     private readonly windowManager: WindowManager;
     private readonly fileSystem: FileSystemManager;
+    private readonly eventBus: EventBus;
 
     private readonly running = new Map<number, RunningApplication>();
 
@@ -26,11 +29,13 @@ export class ApplicationRuntime {
         processManager: ProcessManager,
         windowManager: WindowManager,
         fs: FileSystemManager,
+        eventBus: EventBus,
     ) {
         this.registry = registry;
         this.processManager = processManager;
         this.windowManager = windowManager;
         this.fileSystem = fs;
+        this.eventBus = eventBus;
     }
 
     launch(id: string): LaunchResult {
@@ -40,12 +45,25 @@ export class ApplicationRuntime {
             throw new Error(`Unknown application "${id}"`);
         }
 
+        const existing = [...this.running.values()].find(
+            (running) => running.application.id === id,
+        );
+
+        if (existing) {
+            existing.windows.forEach((window) =>
+                this.windowManager.focus(window.id),
+            );
+            return { processId: existing.processId };
+        }
+
         const process = this.processManager.spawn(application.id);
 
         const window = this.windowManager.create({
             processId: process.pid,
             title: application.name,
             icon: application.icon,
+            width: application.id === "terminal" ? 700 : undefined,
+            height: application.id === "terminal" ? 470 : undefined,
         });
 
         const os = new ApplicationSDK(
@@ -67,6 +85,8 @@ export class ApplicationRuntime {
         };
 
         this.running.set(process.pid, runningProcess);
+
+        this.eventBus.publish(WindowEvents.Changed, null);
 
         return {
             processId: process.pid,
