@@ -261,15 +261,16 @@ a {
   color: transparent;
   user-select: none;
   pointer-events: auto;
+  transform: translate(var(--wallpaper-x, 0px), var(--wallpaper-y, 0px)) rotate(-4deg);
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .wallpaper-word span {
-  color: color-mix(in srgb, var(--foreground) 3%, transparent);
+  color: color-mix(in srgb, var(--foreground) 35%, transparent);
 }
 
 .wallpaper-word span:not(.accent-text) {
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 8%, transparent);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--foreground) 20%, transparent);
 }
 
 .accent-text {
@@ -432,6 +433,7 @@ a {
   border-radius: 15px 15px 15px 4px;
   color: var(--accent);
   background: linear-gradient(150deg, var(--surface-2), var(--surface));
+  backdrop-filter: blur(6px);
   box-shadow:
     0 4px 0 color-mix(in srgb, var(--background) 55%, transparent),
     0 9px 16px color-mix(in srgb, var(--background) 22%, transparent);
@@ -463,6 +465,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 12px 12px 12px 3px;
   background: color-mix(in srgb, var(--surface) 91%, transparent);
+  backdrop-filter: blur(14px);
   box-shadow:
     0 5px 0 color-mix(in srgb, var(--background) 45%, transparent),
     0 14px 28px color-mix(in srgb, var(--background) 22%, transparent);
@@ -850,9 +853,10 @@ a {
   width: 440px;
   max-width: calc(100% - 44px);
   padding: 22px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--line);
   border-radius: 12px 12px 12px 3px;
+  backdrop-filter: blur(16px);
   box-shadow:
     0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
@@ -973,9 +977,10 @@ a {
   z-index: 1200;
   width: 210px;
   padding: 6px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--line);
   border-radius: 10px 10px 10px 3px;
+  backdrop-filter: blur(14px);
   box-shadow:
     0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
@@ -1026,9 +1031,10 @@ a {
   top: 50%;
   transform: translate(-50%, -50%);
   padding: 20px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--line);
   border-radius: 10px 10px 10px 3px;
+  backdrop-filter: blur(16px);
   box-shadow:
     0 24px 70px color-mix(in srgb, var(--background) 40%, transparent);
 }
@@ -1463,10 +1469,11 @@ a {
   gap: 8px;
   align-items: flex-start;
   padding: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   color: var(--foreground);
   border: 1px solid var(--line);
   border-radius: 8px;
+  backdrop-filter: blur(16px);
   box-shadow: var(--shadow);
   animation: bubble-fade-in 0.25s ease-out both;
 }

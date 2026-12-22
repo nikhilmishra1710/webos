@@ -5,9 +5,10 @@ import { ApplicationProvider } from "./ApplicationProvider";
 
 interface WindowHostProps {
     window: Window;
+    onWindowContextMenu: (e: React.PointerEvent, windowId: string) => void;
 }
 
-export function WindowHost({ window }: WindowHostProps) {
+export function WindowHost({ window, onWindowContextMenu }: WindowHostProps) {
     const kernel = useKernel();
     console.log(window.processId);
 
@@ -19,7 +20,7 @@ export function WindowHost({ window }: WindowHostProps) {
     const Component = running.application.component;
 
     return (
-        <WindowFrame window={window}>
+        <WindowFrame window={window} onWindowContextMenu={onWindowContextMenu}>
             <ApplicationProvider context={running.context}>
                 <Component />
             </ApplicationProvider>

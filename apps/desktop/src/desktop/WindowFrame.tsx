@@ -8,9 +8,10 @@ import { TitleBar } from "./TitleBar";
 interface WindowFrameProps {
     children: ReactNode;
     window: Window;
+    onWindowContextMenu: (e: React.PointerEvent, windowId: string) => void;
 }
 
-function WindowFrame({ children, window }: WindowFrameProps) {
+function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps) {
     const kernel = useKernel();
     const prevState = useRef(window.state);
 
@@ -166,7 +167,7 @@ function WindowFrame({ children, window }: WindowFrameProps) {
                 }
             }}
         >
-            <TitleBar window={window} />
+            <TitleBar window={window} onWindowContextMenu={onWindowContextMenu} />
             <main className="window-body">{children}</main>
             {window.state !== WindowState.Maximized &&
                 ["n", "s", "e", "w", "ne", "nw", "se", "sw"].map((edge) => (

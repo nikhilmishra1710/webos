@@ -58,6 +58,7 @@ export function Desktop() {
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState("")
   const [context, setContext] = useState<{ x: number; y: number } | null>(null)
+  const [windowContext, setWindowContext] = useState<{ x: number; y: number; windowId: string } | null>(null)
   const [switcher, setSwitcher] = useState(false)
   const [time, setTime] = useState("")
 
@@ -112,6 +113,16 @@ export function Desktop() {
     setSearch("")
   }
 
+  const onWindowContextMenu = (e: React.PointerEvent, windowId: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setWindowContext({
+      x: Math.min(e.clientX, window.innerWidth - 210),
+      y: Math.min(e.clientY, window.innerHeight - 190),
+      windowId,
+    })
+  }
+
   const themeClass = uiSettings.theme === "dark" ? "theme-dark" : "theme-light"
   const accentClass = `accent-${uiSettings.accent}`
   const wallpaperClass = `wallpaper-${uiSettings.wallpaper}`
@@ -136,6 +147,8 @@ export function Desktop() {
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest(".context-menu"))
           setContext(null)
+        if (!(e.target as HTMLElement).closest(".context-menu"))
+          setWindowContext(null)
       }}
     >
       <div className="desktop-top">
@@ -162,7 +175,7 @@ export function Desktop() {
         e.currentTarget.style.setProperty('--wallpaper-x', `${x}px`)
         e.currentTarget.style.setProperty('--wallpaper-y', `${y}px`)
       }}>
-        <span>PORTFOLIO<span className="accent-text">.OS</span></span>
+        <span>BUILD<br/><span className="accent-text">WITH</span><br/>INTENT</span>
       </div>
       <div className="desktop-icons" aria-label="Desktop apps">
         {apps.slice(0, 8).map((app, index: number) => (
@@ -225,7 +238,7 @@ export function Desktop() {
         setUI={setUI}
       />
       {windows.map((w: Window) => (
-        <WindowHost key={w.id} window={w} />
+        <WindowHost key={w.id} window={w} onWindowContextMenu={onWindowContextMenu} />
       ))}
       {menu && (
         <div className="start-menu" role="dialog" aria-label="App launcher">
@@ -304,17 +317,28 @@ export function Desktop() {
           <button role="menuitem" onClick={() => launch("settings")}>
             <Settings size={16} /> Personalize
           </button>
-          <span className="context-menu-divider">WINDOW</span>
+        </div>
+      )}
+      {windowContext && (
+        <div
+          className="context-menu"
+          role="menu"
+          style={{ left: windowContext.x, top: windowContext.y }}
+        >
+          <span>WINDOW</span>
           <button
             role="menuitem"
-            onClick={() => kernel.windowManager.minimize(active?.id ?? "welcome")}
+            onClick={() => {
+              kernel.windowManager.minimize(windowContext.windowId)
+              setWindowContext(null)
+            }}
           >
-            <Minus size={16} /> Minimize window
+            <Minus size={16} /> Minimize
           </button>
           <button
             role="menuitem"
             onClick={() => {
-              const win = windows.find((w) => w.focused)
+              const win = windows.find((w) => w.id === windowContext.windowId)
               if (win) {
                 if (win.state === WindowState.Maximized) {
                   kernel.windowManager.restore(win.id)
@@ -322,18 +346,22 @@ export function Desktop() {
                   kernel.windowManager.maximize(win.id)
                 }
               }
+              setWindowContext(null)
             }}
           >
-            <Maximize2 size={16} /> Maximize window
+            <Maximize2 size={16} /> Maximize
           </button>
           <button
             role="menuitem"
             onClick={() => {
-              const win = windows.find((w) => w.focused)
-              if (win) kernel.runtime.kill(win.processId)
+              const win = windows.find((w) => w.id === windowContext.windowId)
+              if (win) {
+                kernel.runtime.kill(win.processId)
+              }
+              setWindowContext(null)
             }}
           >
-            <X size={16} /> Close window
+            <X size={16} /> Close
           </button>
         </div>
       )}

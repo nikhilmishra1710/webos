@@ -3,14 +3,17 @@ import { WindowState, type Window } from "@nebula/kernel";
 
 interface TitleBarProps {
     window: Window;
+    onWindowContextMenu: (e: React.PointerEvent, windowId: string) => void;
 }
 
-export function TitleBar({ window }: TitleBarProps) {
+export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
     const kernel = useKernel();
     const Icon = window.icon as React.ComponentType<{ size?: number; strokeWidth?: number }> | undefined
     return (
         <div>
-            <header className="window-bar">
+            <header className="window-bar"
+                onContextMenu={(e) => onWindowContextMenu(e, window.id)}
+            >
                 <div className="window-title">
                     <span className="window-app-icon">
                         {Icon ? <Icon size={15} strokeWidth={1.6} /> : <span className="accent-text">◻</span>}
