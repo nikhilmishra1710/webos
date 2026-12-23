@@ -2351,6 +2351,18 @@ a {
   color: var(--accent);
 }
 
+.explorer-toolbar .explorer-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.explorer-toolbar .explorer-new:hover {
+  color: var(--foreground);
+}
+
 .explorer-content {
   padding: 30px;
 }
@@ -2362,22 +2374,62 @@ a {
   margin: 0 0 25px 0;
 }
 
-.file-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-  gap: 10px;
+.explorer-create,
+.notepad-save-as {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
 }
 
-.file-grid button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.explorer-create input,
+.notepad-save-as input {
+  flex: 1;
+  min-width: 140px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 12px;
+  outline: none;
+}
+
+.explorer-create input:focus-visible,
+.notepad-save-as input:focus-visible {
+  border-color: var(--accent);
+}
+
+.explorer-create .primary-button,
+.explorer-create .secondary-button,
+.notepad-save-as .primary-button,
+.notepad-save-as .secondary-button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.explorer-error,
+.notepad-error {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 2px solid #d95c5c;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   gap: 10px;
-  padding: 12px 5px;
-  border-radius: 6px;
-  background: none;
-  border: none;
-  cursor: pointer;
 }
 
 .file-list {
@@ -2385,22 +2437,121 @@ a {
   flex-direction: column;
 }
 
-.file-list button {
+.file-entry {
+  position: relative;
   display: flex;
+  border-radius: 6px;
+}
+
+.file-grid .file-entry {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px;
+}
+
+.file-list .file-entry {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding-right: 4px;
+}
+
+.file-entry:hover,
+.file-entry:focus-within {
+  background: var(--surface-2);
+}
+
+.file-entry-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.file-grid .file-entry-open {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 5px;
+}
+
+.file-list .file-entry-open {
   align-items: center;
   gap: 12px;
   padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  background: none;
-  border: none;
-  cursor: pointer;
-  width: 100%;
 }
 
-.file-grid button:hover,
-.file-list button:hover {
+.file-entry-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.file-grid .file-entry-more {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+}
+
+.file-list .file-entry-more {
+  align-self: center;
+}
+
+.file-entry:hover .file-entry-more,
+.file-entry:focus-within .file-entry-more {
+  opacity: 1;
+}
+
+.file-entry-more:hover {
+  background: var(--line);
+  color: var(--foreground);
+}
+
+.file-entry-rename {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
   background: var(--surface-2);
+}
+
+.file-entry-rename input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 11px;
+  outline: none;
+}
+
+.file-entry-rename button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+.file-entry-rename button:hover {
+  background: var(--line);
+  color: var(--foreground);
 }
 
 .file-icon {
@@ -2423,6 +2574,10 @@ a {
   margin-top: 5px;
 }
 
+.explorer-context-menu {
+  z-index: 40;
+}
+
 .explorer-hint {
   margin-top: 25px;
   font-size: 11px;
@@ -2436,10 +2591,122 @@ a {
   flex-direction: column;
 }
 
+.notepad-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+
+.notepad-file-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.notepad-file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+
+.notepad-readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font: 9px var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.notepad-file select {
+  min-width: 0;
+  max-width: 300px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-size: 11px;
+}
+
+.notepad-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.notepad-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.notepad-actions button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+
+.notepad-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notepad-actions .notepad-save {
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.notepad-save-as {
+  flex: none;
+  margin: 12px 16px 0;
+}
+
+.notepad-error {
+  flex: none;
+  margin: 12px 16px 0;
+}
+
+.notepad textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  border: 0;
+  padding: 25px;
+  line-height: 1.7;
+  font-family: inherit;
+}
+
+.notepad textarea[readonly] {
+  color: var(--muted);
+  cursor: default;
+}
+
 .utility-bar,
 .utility-footer {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 15px 20px;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
@@ -2449,18 +2716,6 @@ a {
 .utility-footer {
   border-bottom: 0;
   border-top: 1px solid var(--line);
-}
-
-.notepad textarea {
-  flex: 1;
-  resize: none;
-  outline: none;
-  background: transparent;
-  color: var(--foreground);
-  border: 0;
-  padding: 25px;
-  line-height: 1.7;
-  font-family: inherit;
 }
 
 /* ===== Contact ===== */
@@ -4468,6 +4723,445 @@ a {
   color: var(--muted);
 }
 
+.section-actions {
+  margin-top: 18px;
+}
+
+.section-actions .secondary-button,
+.danger-button {
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+.danger-button:hover {
+  border-color: #d95c5c;
+  color: #d95c5c;
+}
+
+/* ===== Writing App ===== */
+.writing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.writing-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.writing-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-2px);
+}
+
+.writing-card-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  text-align: left;
+}
+
+.writing-card-top {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--muted);
+  font: 9px var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.writing-card-number {
+  color: var(--accent);
+}
+
+.writing-card h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+
+.writing-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.writing-card .tags {
+  margin-top: 4px;
+}
+
+.writing-card-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.writing-detail {
+  max-width: 860px;
+}
+
+.writing-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.writing-back:hover {
+  color: var(--accent);
+}
+
+.writing-title {
+  margin: 12px 0;
+  font-size: 40px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+
+.writing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+  color: var(--muted);
+  font: 9px var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.writing-tags {
+  margin-bottom: 28px;
+}
+
+.writing-article {
+  max-width: 68ch;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.writing-article h1,
+.writing-article h2,
+.writing-article h3 {
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.writing-article h1 {
+  margin: 30px 0 12px;
+  font-size: 28px;
+}
+
+.writing-article h2 {
+  margin: 32px 0 10px;
+  font-size: 22px;
+}
+
+.writing-article h3 {
+  margin: 24px 0 8px;
+  font-size: 17px;
+}
+
+.writing-article p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.writing-article ul {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.writing-article li {
+  margin-bottom: 8px;
+}
+
+.writing-article blockquote {
+  margin: 20px 0;
+  padding: 12px 18px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-style: italic;
+}
+
+.writing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.writing-actions .primary-button,
+.writing-actions .secondary-button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.writing-more {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 42px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.writing-more .section-label {
+  margin-bottom: 8px;
+}
+
+.writing-more button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: left;
+}
+
+.writing-more button:hover {
+  color: var(--accent);
+}
+
+.writing-notes {
+  margin-top: 48px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+
+.writing-notes-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.writing-notes-head h3 {
+  margin: 8px 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.writing-notes-head p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.writing-notes-head .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 11px;
+}
+
+.writing-notes-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.writing-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.writing-note-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.writing-note-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-2px);
+}
+
+.writing-note-card button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  text-align: left;
+}
+
+.writing-note-card h4 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+}
+
+.writing-note-card small {
+  color: var(--muted);
+  font: 9px var(--font-geist-mono);
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+.writing-note-editor,
+.writing-note-view {
+  max-width: 860px;
+}
+
+.writing-note-heading {
+  margin: 10px 0 20px;
+  font-size: 36px;
+  letter-spacing: -0.05em;
+}
+
+.writing-note-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.writing-note-file input {
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-size: 12px;
+  outline: none;
+}
+
+.writing-note-file input:focus-visible,
+.writing-note-textarea:focus-visible {
+  border-color: var(--accent);
+}
+
+.writing-note-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.writing-note-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.writing-note-tabs button {
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.writing-note-tabs button.selected {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.writing-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.writing-note-actions .primary-button,
+.writing-note-actions .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.writing-note-textarea {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  resize: vertical;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--foreground);
+  font: 13px/1.75 var(--font-geist-mono);
+  outline: none;
+}
+
+.writing-note-preview {
+  min-height: 340px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.writing-note-preview .writing-article {
+  max-width: none;
+}
+
+.writing-note-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.writing-note-editor .notepad-error,
+.writing-note-view .notepad-error {
+  margin: 0 0 14px;
+}
+
 /* ===== Command Palette & Shortcuts ===== */
 kbd {
   font-family: var(--font-geist-mono), monospace;
@@ -4857,6 +5551,50 @@ kbd {
     flex-direction: column;
     padding: 12px 18px;
     gap: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .writing-grid {
+    grid-template-columns: 1fr;
+  }
+  .writing-detail {
+    padding: 28px 20px 40px;
+  }
+  .writing-title {
+    font-size: 30px;
+  }
+  .writing-note-heading {
+    font-size: 28px;
+  }
+  .writing-notes-head {
+    flex-direction: column;
+  }
+  .writing-note-toolbar {
+    align-items: flex-start;
+  }
+  .writing-note-file {
+    flex-wrap: wrap;
+  }
+  .writing-note-textarea,
+  .writing-note-preview {
+    min-height: 260px;
+  }
+  .explorer-toolbar {
+    height: auto;
+    min-height: 50px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .explorer-toolbar .explorer-new span {
+    display: none;
+  }
+  .notepad-file select {
+    max-width: 150px;
+  }
+  .file-entry-more {
+    opacity: 1;
   }
 }
 

@@ -21,6 +21,14 @@ export function TaskManager() {
         Running processes<span className="accent-text">.</span>
       </h2>
       <p>A live look at what&apos;s open in your workspace.</p>
+      <div className="section-actions">
+        <button
+          className="secondary-button"
+          onClick={() => kernel.resetWorkspace()}
+        >
+          Reset workspace
+        </button>
+      </div>
       <div className="process-header">
         <span>APPLICATION</span>
         <span>STATUS</span>

@@ -15,11 +15,14 @@ import {
   Keyboard,
   LayoutGrid,
   Moon,
+  NotebookPen,
   Palette,
+  RotateCcw,
   Search,
   Sun,
 } from "lucide-react";
 import { type AppId, apps, portfolio } from "@/data/portfolio";
+import { writing } from "@/data/writing";
 import { useKernel } from "@/app/providers/KernelProvider";
 import { downloadResume } from "@/lib/resume";
 import { listOpenableFiles, type OpenableFile } from "@/lib/files";
@@ -31,7 +34,7 @@ interface CommandPaletteProps {
   onOpenShortcuts: () => void;
 }
 
-type CommandGroup = "Applications" | "Projects" | "Files" | "Actions";
+type CommandGroup = "Applications" | "Projects" | "Writing" | "Files" | "Actions";
 
 interface Command {
   id: string;
@@ -46,6 +49,7 @@ interface Command {
 const groupOrder: CommandGroup[] = [
   "Applications",
   "Projects",
+  "Writing",
   "Files",
   "Actions",
 ];
@@ -110,6 +114,18 @@ export function CommandPalette({
       });
     }
 
+    for (const piece of writing) {
+      items.push({
+        id: `writing:${piece.slug}`,
+        group: "Writing",
+        title: piece.title,
+        subtitle: `${piece.date} · ${piece.readingTime}`,
+        keywords: `${piece.slug} ${piece.subtitle} ${piece.tags.join(" ")}`,
+        icon: <NotebookPen size={19} />,
+        run: () => kernel.runtime.launch(`writing:${piece.slug}`),
+      });
+    }
+
     for (const file of files) {
       items.push({
         id: `file:${file.path}`,
@@ -118,7 +134,11 @@ export function CommandPalette({
         subtitle: "Open in its default app",
         keywords: file.name,
         icon: <FileText size={19} />,
-        run: () => kernel.runtime.launch(file.appId as AppId),
+        run: () =>
+          kernel.runtime.launch(
+            file.appId as AppId,
+            file.args ? { args: file.args } : undefined,
+          ),
       });
     }
 
@@ -190,6 +210,15 @@ export function CommandPalette({
         keywords: "companion duck visibility hide show",
         icon: uiSettings.showDuck ? <Eye size={19} /> : <EyeOff size={19} />,
         run: () => setUI({ showDuck: !uiSettings.showDuck }),
+      },
+      {
+        id: "action:reset-workspace",
+        group: "Actions",
+        title: "Reset workspace",
+        subtitle: "Close all windows and clear the saved session",
+        keywords: "reset workspace session windows close clear",
+        icon: <RotateCcw size={19} />,
+        run: () => kernel.resetWorkspace(),
       },
       {
         id: "action:resume",

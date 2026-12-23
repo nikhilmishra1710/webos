@@ -1,6 +1,7 @@
 'use client'
 
 import { useOSStore } from "@/components/os/store"
+import { useKernel } from "@/app/providers/KernelProvider"
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +13,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export function SettingsApp() {
+  const kernel = useKernel()
   const uiSettings = useOSStore((s) => s)
   const setUI = useOSStore((s) => s.setSettings)
 
@@ -94,6 +96,20 @@ export function SettingsApp() {
           onClick={() => setUI({ showDuck: !uiSettings.showDuck })}
         >
           <span />
+        </button>
+      </div>
+
+      <SectionLabel>WORKSPACE</SectionLabel>
+      <div className="setting-row">
+        <div>
+          <strong>Reset workspace</strong>
+          <p>Close all open apps and clear the saved window session.</p>
+        </div>
+        <button
+          className="secondary-button danger-button"
+          onClick={() => kernel.resetWorkspace()}
+        >
+          Reset workspace
         </button>
       </div>
 

@@ -15,7 +15,9 @@ import { Architecture } from "@/components/apps/architecture"
 import { RequestFlow } from "@/components/apps/request-flow"
 import { BytecodeRunner } from "@/components/apps/bytecode-runner"
 import { Playground } from "@/components/apps/playground"
+import { Writing, WritingDetail } from "@/components/apps/writing"
 import { portfolio } from "@/data/portfolio"
+import { writing } from "@/data/writing"
 
 export function registerApplications(kernel: Kernel) {
   kernel.registerApplication({
@@ -75,6 +77,14 @@ export function registerApplications(kernel: Kernel) {
   })
 
   kernel.registerApplication({
+    id: "writing",
+    name: "Writing",
+    version: "1.0.0",
+    component: Writing,
+    icon: appIcons.writing,
+  })
+
+  kernel.registerApplication({
     id: "contact",
     name: "Contact",
     version: "1.0.0",
@@ -125,11 +135,21 @@ export function registerApplications(kernel: Kernel) {
   // Register each project as its own app so project: IDs resolve
   portfolio.projects.forEach((p) => {
     kernel.registerApplication({
-      id: `project:${p.id}` as any,
+      id: `project:${p.id}`,
       name: p.title,
       version: "1.0.0",
       component: () => <ProjectDetail id={p.id} />,
       icon: appIcons.projects,
+    })
+  })
+
+  writing.forEach((piece) => {
+    kernel.registerApplication({
+      id: `writing:${piece.slug}`,
+      name: piece.title,
+      version: "1.0.0",
+      component: () => <WritingDetail slug={piece.slug} />,
+      icon: appIcons.writing,
     })
   })
 }

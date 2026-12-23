@@ -7,6 +7,18 @@ export class FileSystemAPI {
         this.manager = manager;
     }
 
+    async exists(path: string) {
+        return await this.manager.exists(path);
+    }
+
+    async isReadOnly(path: string) {
+        return await this.manager.isReadOnly(path);
+    }
+
+    async setReadOnly(path: string, readOnly = true) {
+        return await this.manager.setReadOnly(path, readOnly);
+    }
+
     async mkdir(path: string) {
         return await this.manager.mkdir(path);
     }
@@ -15,8 +27,20 @@ export class FileSystemAPI {
         return await this.manager.touch(path);
     }
 
+    async writeFile(path: string, content: string) {
+        return await this.manager.writeFile(path, content);
+    }
+
     async readFile(path: string) {
         return await this.manager.readFile(path);
+    }
+
+    async rename(path: string, nextName: string) {
+        return await this.manager.rename(path, nextName);
+    }
+
+    async remove(path: string) {
+        return await this.manager.remove(path);
     }
 
     async list(path: string) {

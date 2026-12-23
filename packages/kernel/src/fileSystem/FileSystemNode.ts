@@ -5,6 +5,7 @@ export interface FileSystemNode {
     name: string;
     type: FileType;
     parentId: string | null;
+    readOnly?: boolean;
     createdAt: Date;
     modifiedAt: Date;
 }
@@ -23,9 +24,10 @@ export interface DirectoryEntry {
     name: string;
     type: FileType;
     parentId: string | null;
+    path: string;
+    readOnly: boolean;
     createdAt: Date;
     modifiedAt: Date;
-    path: string;
 }
 
 export type Node = FileNode | DirectoryNode;

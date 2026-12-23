@@ -1,43 +1,51 @@
 import type { Kernel } from "@nebula/kernel"
 import { portfolio } from "@/data/portfolio"
+import { writing } from "@/data/writing"
 
-async function writeFile(
-  kernel: Kernel,
-  path: string,
-  content: string,
-) {
-  await kernel.fileSystem.touch(path)
-  await kernel.fileSystem.writeFile(path, content)
+async function ensureDirectory(kernel: Kernel, path: string) {
+  if (await kernel.fileSystem.exists(path)) return
+  await kernel.fileSystem.mkdir(path)
+}
+
+async function ensureFile(kernel: Kernel, path: string, content: string) {
+  if (!(await kernel.fileSystem.exists(path))) {
+    await kernel.fileSystem.writeFile(path, content)
+  }
+  await kernel.fileSystem.setReadOnly(path, true)
 }
 
 export async function seedFileSystem(kernel: Kernel) {
-  if ((await kernel.fileSystem.list("/")).length > 0) return
+  await ensureDirectory(kernel, "/projects")
+  await ensureDirectory(kernel, "/notes")
+  await ensureDirectory(kernel, "/notes/writing")
+  await ensureDirectory(kernel, "/writing")
 
-  await kernel.fileSystem.mkdir("/projects")
-  await kernel.fileSystem.mkdir("/notes")
-
-  await writeFile(
+  await ensureFile(
     kernel,
     "/about.md",
     `# ${portfolio.name}\n${portfolio.bio}`,
   )
-  await writeFile(
+  await ensureFile(
     kernel,
     "/resume.pdf",
     "Open the Resume app to view or download the resume.",
   )
-  await writeFile(kernel, "/contact.txt", portfolio.email)
-  await writeFile(
+  await ensureFile(kernel, "/contact.txt", portfolio.email)
+  await ensureFile(
     kernel,
     "/notes/readme.txt",
     "A place to jot down ideas. Open Notepad to start writing.",
   )
 
   for (const project of portfolio.projects) {
-    await writeFile(
+    await ensureFile(
       kernel,
       `/projects/${project.id}.md`,
       `# ${project.title}\n${project.description}\n${project.result}`,
     )
+  }
+
+  for (const piece of writing) {
+    await ensureFile(kernel, `/writing/${piece.slug}.md`, piece.content)
   }
 }

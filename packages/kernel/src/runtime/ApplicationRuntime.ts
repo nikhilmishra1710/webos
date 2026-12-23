@@ -3,13 +3,29 @@ import { ApplicationRegistry } from "../applications/ApplicationRegistry";
 import { FileSystemAPI, FileSystemManager } from "../fileSystem";
 import type { ProcessManager } from "../process/ProcessManager";
 import type { WindowManager } from "../window/WindowManager";
+import type { WindowRestoreDetails } from "../window/Window";
+import type { WindowState } from "../window/WindowState";
 import { WindowEvents } from "../window/WindowEvents";
 import { EventBus } from "../eventManager/EventBus";
 import { ApplicationAPI } from "./RuntimeApi";
+import { ApplicationEvents } from "./ApplicationEvents";
 import type {
     RunningApplication,
     RunningApplicationInfo,
 } from "./RunningApplication";
+
+export interface WindowSessionOptions {
+    bounds?: WindowRestoreDetails;
+    state?: WindowState;
+    zIndex?: number;
+    focused?: boolean;
+    minimizedFrom?: WindowState;
+}
+
+export interface LaunchOptions {
+    args?: Record<string, unknown>;
+    session?: WindowSessionOptions;
+}
 
 interface LaunchResult {
     processId: number;
@@ -38,7 +54,7 @@ export class ApplicationRuntime {
         this.eventBus = eventBus;
     }
 
-    launch(id: string): LaunchResult {
+    launch(id: string, options?: LaunchOptions): LaunchResult {
         const application = this.registry.get(id);
 
         if (!application) {
@@ -50,6 +66,14 @@ export class ApplicationRuntime {
         );
 
         if (existing) {
+            if (options?.args !== undefined) {
+                existing.context.args = options.args;
+                this.eventBus.publish(ApplicationEvents.LaunchRequested, {
+                    applicationId: application.id,
+                    processId: existing.processId,
+                    args: options.args,
+                });
+            }
             existing.windows.forEach((window) =>
                 this.windowManager.focus(window.id),
             );
@@ -57,6 +81,7 @@ export class ApplicationRuntime {
         }
 
         const process = this.processManager.spawn(application.id);
+        const session = options?.session;
 
         const window = this.windowManager.create({
             processId: process.pid,
@@ -65,6 +90,11 @@ export class ApplicationRuntime {
             icon: application.icon,
             width: application.id === "terminal" ? 700 : undefined,
             height: application.id === "terminal" ? 470 : undefined,
+            bounds: session?.bounds,
+            state: session?.state,
+            zIndex: session?.zIndex,
+            focused: session?.focused,
+            minimizedFrom: session?.minimizedFrom,
         });
 
         const os = new ApplicationSDK(
@@ -76,6 +106,7 @@ export class ApplicationRuntime {
             processId: process.pid,
             windowId: window.id,
             os: os,
+            args: options?.args,
         };
 
         const runningProcess: RunningApplication = {
@@ -111,13 +142,15 @@ export class ApplicationRuntime {
     list(): readonly RunningApplicationInfo[] {
         const processes = this.processManager.list();
 
-        return processes.map(
-            (process): RunningApplicationInfo => ({
-                applicationId: process.applicationId,
-                processId: process.pid,
-                state: process.state,
-                startedAt: process.startedAt,
-            }),
-        );
+        return processes
+            .filter((process) => process.state !== "terminated")
+            .map(
+                (process): RunningApplicationInfo => ({
+                    applicationId: process.applicationId,
+                    processId: process.pid,
+                    state: process.state,
+                    startedAt: process.startedAt,
+                }),
+            );
     }
 }

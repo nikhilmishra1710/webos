@@ -6,6 +6,47 @@ import { useKernel } from "@/app/providers/KernelProvider"
 import { useOS } from "@/desktop/ApplicationProvider"
 import { type AppId, apps, portfolio } from "@/data/portfolio"
 
+const COMMANDS = [
+  "help",
+  "ls",
+  "cd",
+  "pwd",
+  "cat",
+  "mkdir",
+  "touch",
+  "rm",
+  "echo",
+  "whoami",
+  "open",
+  "resume",
+  "clear",
+]
+
+function resolvePath(base: string, input: string) {
+  const parts = (input.startsWith("/") ? [] : base.split("/").filter(Boolean))
+  for (const part of input.split("/")) {
+    if (part === "..") parts.pop()
+    else if (part && part !== ".") parts.push(part)
+  }
+  return "/" + parts.join("/")
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "Command failed."
+}
+
+function stripQuotes(value: string) {
+  const trimmed = value.trim()
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1)
+  }
+  return trimmed
+}
+
 export function Terminal() {
   const kernel = useKernel()
   const os = useOS()
@@ -24,29 +65,34 @@ export function Terminal() {
 
   const run = useCallback(
     (raw: string) => {
-      const [command, ...args] = raw.trim().split(/\s+/)
+      const trimmed = raw.trim()
+      const [command, ...args] = trimmed.split(/\s+/)
       const arg = args.join(" ")
-      let result = ""
+      let result: string | undefined
       if (!command) return
+
+      const prompt = () => `visitor@portfolio:${cwd}$ ${raw}`
+      const append = (output: string[]) => {
+        setLines((l) => [...l, prompt(), ...output])
+      }
 
       switch (command.toLowerCase()) {
         case "help":
           result =
-            'Available commands:\n  help      Show this help\n  ls        List files\n  cd        Change directory\n  cat       Read a file\n  whoami    Meet the maker\n  open      Open an app\n  resume    Open resume\n  clear     Clear terminal'
+            'Available commands:\n  help          Show this help\n  ls            List files\n  cd            Change directory\n  pwd           Print working directory\n  cat           Read a file\n  mkdir         Create a directory\n  touch         Create an empty file\n  rm            Remove a file or directory\n  echo text > file  Write text to a file\n  whoami        Meet the maker\n  open          Open an app\n  resume        Open resume\n  clear         Clear terminal'
           break
         case "ls": {
-          void fs.list(cwd).then((entries) => {
-            const names = (entries as DirectoryEntry[])
-              .map(
-                (e) => e.name + (e.type === FileType.Directory ? "/" : "")
-              )
-              .join("    ")
-            setLines((l) => [
-              ...l,
-              `visitor@portfolio:${cwd}$ ${raw}`,
-              ...(names ? [names] : []),
-            ])
-          })
+          void fs
+            .list(cwd)
+            .then((entries) => {
+              const names = (entries as DirectoryEntry[])
+                .map(
+                  (e) => e.name + (e.type === FileType.Directory ? "/" : "")
+                )
+                .join("    ")
+              append(names ? [names] : [])
+            })
+            .catch((err) => append([errorMessage(err)]))
           return
         }
         case "cd": {
@@ -55,36 +101,71 @@ export function Terminal() {
             .list(path)
             .then(() => {
               setCwd(path)
-              setLines((l) => [...l, `visitor@portfolio:${cwd}$ ${raw}`])
+              append([])
             })
-            .catch(() => {
-              setLines((l) => [
-                ...l,
-                `visitor@portfolio:${cwd}$ ${raw}`,
-                `cd: no such directory: ${arg}`,
-              ])
-            })
+            .catch(() => append([`cd: no such directory: ${arg}`]))
           return
         }
+        case "pwd":
+          result = cwd
+          break
         case "cat": {
           const filePath = resolvePath(cwd, arg)
           void fs
             .readFile(filePath)
-            .then((content) => {
-              setLines((l) => [
-                ...l,
-                `visitor@portfolio:${cwd}$ ${raw}`,
-                content || `cat: file not found: ${arg}`,
-              ])
-            })
-            .catch(() => {
-              setLines((l) => [
-                ...l,
-                `visitor@portfolio:${cwd}$ ${raw}`,
-                `cat: file not found: ${arg}`,
-              ])
-            })
+            .then((content) => append([content]))
+            .catch(() => append([`cat: file not found: ${arg}`]))
           return
+        }
+        case "mkdir": {
+          if (!arg) {
+            result = "mkdir: missing directory operand"
+            break
+          }
+          const target = resolvePath(cwd, arg)
+          void fs
+            .mkdir(target)
+            .then(() => append([]))
+            .catch((err) => append([`mkdir: ${errorMessage(err)}`]))
+          return
+        }
+        case "touch": {
+          if (!arg) {
+            result = "touch: missing file operand"
+            break
+          }
+          const target = resolvePath(cwd, arg)
+          void fs
+            .touch(target)
+            .then(() => append([]))
+            .catch((err) => append([`touch: ${errorMessage(err)}`]))
+          return
+        }
+        case "rm": {
+          if (!arg) {
+            result = "rm: missing operand"
+            break
+          }
+          const target = resolvePath(cwd, arg)
+          void fs
+            .remove(target)
+            .then(() => append([]))
+            .catch((err) => append([`rm: ${errorMessage(err)}`]))
+          return
+        }
+        case "echo": {
+          const redirect = /^echo(?:\s+(.*?))?\s*>\s*(\S+)\s*$/i.exec(trimmed)
+          if (redirect) {
+            const content = stripQuotes(redirect[1] ?? "")
+            const target = resolvePath(cwd, redirect[2])
+            void fs
+              .writeFile(target, content)
+              .then(() => append([]))
+              .catch((err) => append([`echo: ${errorMessage(err)}`]))
+            return
+          }
+          result = stripQuotes(arg)
+          break
         }
         case "whoami":
           result = `${portfolio.name} — ${portfolio.role}`
@@ -112,23 +193,10 @@ export function Terminal() {
           result = `Command not found: ${command}. Type help to see available commands.`
       }
 
-      setLines((l) => [
-        ...l,
-        `visitor@portfolio:${cwd}$ ${raw}`,
-        ...(result ? [result] : []),
-      ])
+      append(result ? result.split("\n") : [])
     },
     [cwd, fs, kernel]
   )
-
-  const resolvePath = (base: string, input: string) => {
-    const parts = (input.startsWith("/") ? [] : base.split("/").filter(Boolean))
-    for (const part of input.split("/")) {
-      if (part === "..") parts.pop()
-      else if (part && part !== ".") parts.push(part)
-    }
-    return "/" + parts.join("/")
-  }
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -188,16 +256,7 @@ export function Terminal() {
                   })
                   .catch(() => {})
               } else {
-                complete([
-                  "help",
-                  "ls",
-                  "cd",
-                  "cat",
-                  "whoami",
-                  "open",
-                  "resume",
-                  "clear",
-                ])
+                complete(COMMANDS)
               }
             }
           }}

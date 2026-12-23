@@ -1,3 +1,5 @@
+import { writing } from "./writing";
+
 export const portfolio = {
   name: "Nikhil Mishra",
   role: "Software engineer",
@@ -165,13 +167,15 @@ export type AppId =
   | "architecture"
   | "resume"
   | "notepad"
+  | "writing"
   | "settings"
   | "contact"
   | "taskmanager"
   | "request-flow"
   | "bytecode"
   | "playground"
-  | `project:${string}`;
+  | `project:${string}`
+  | `writing:${string}`;
 
 export const apps: {
   id: AppId;
@@ -185,6 +189,7 @@ export const apps: {
   { id: "architecture", label: "Architecture", description: "Under the hood" },
   { id: "resume", label: "Resume", description: "Experience & skills" },
   { id: "notepad", label: "Notepad", description: "A place for thoughts" },
+  { id: "writing", label: "Writing", description: "Field notes & essays" },
   { id: "contact", label: "Contact", description: "Say hello" },
   { id: "settings", label: "Settings", description: "Make it yours" },
   { id: "taskmanager", label: "Task Manager", description: "Running processes" },
@@ -197,4 +202,8 @@ export const appLabel = (id: AppId) =>
   id.startsWith("project:")
     ? portfolio.projects.find((p) => p.id === id.slice(8))?.title ||
       "Project detail"
-    : apps.find((a) => a.id === id)?.label || id;
+    : id.startsWith("writing:")
+      ? writing.find((piece) => piece.slug === id.slice(8))?.title ||
+        "Writing"
+      : apps.find((a) => a.id === id)?.label || id;
+

@@ -1,4 +1,5 @@
 import { type AppId, apps, portfolio } from "@/data/portfolio";
+import { writing } from "@/data/writing";
 
 const appPaths: Record<string, string> = {
   welcome: "/about",
@@ -8,6 +9,7 @@ const appPaths: Record<string, string> = {
   architecture: "/architecture",
   resume: "/resume",
   notepad: "/notepad",
+  writing: "/writing",
   contact: "/contact",
   settings: "/settings",
   taskmanager: "/tasks",
@@ -28,6 +30,8 @@ const pathAliases: Record<string, string> = {
   "/resume.pdf": "resume",
   "/notepad": "notepad",
   "/notes": "notepad",
+  "/writing": "writing",
+  "/essays": "writing",
   "/contact": "contact",
   "/settings": "settings",
   "/tasks": "taskmanager",
@@ -44,6 +48,8 @@ const pathAliases: Record<string, string> = {
 const queryAliases: Record<string, string> = {
   about: "welcome",
   files: "explorer",
+  writing: "writing",
+  essays: "writing",
   tasks: "taskmanager",
   "task-manager": "taskmanager",
   requestflow: "request-flow",
@@ -56,6 +62,10 @@ function hasProject(id: string) {
   return portfolio.projects.some((project) => project.id === id);
 }
 
+function hasWriting(slug: string) {
+  return writing.some((piece) => piece.slug === slug);
+}
+
 function resolveAppId(candidate: string): AppId | null {
   const raw = candidate.trim();
   if (!raw) return null;
@@ -65,6 +75,11 @@ function resolveAppId(candidate: string): AppId | null {
   if (normalized.startsWith("project:")) {
     const projectId = raw.slice("project:".length);
     return hasProject(projectId) ? `project:${projectId}` : null;
+  }
+
+  if (normalized.startsWith("writing:")) {
+    const slug = raw.slice("writing:".length);
+    return hasWriting(slug) ? `writing:${slug}` : null;
   }
 
   const mapped = queryAliases[normalized] ?? normalized;
@@ -99,6 +114,11 @@ function parseHashPath(rawHash: string): AppId | null {
     return hasProject(projectId) ? `project:${projectId}` : null;
   }
 
+  if (parts[0].toLowerCase() === "writing" && parts[1]) {
+    const slug = parts[1];
+    return hasWriting(slug) ? `writing:${slug}` : null;
+  }
+
   const key = `/${parts.join("/").toLowerCase()}`;
   return pathAliases[key] ? resolveAppId(pathAliases[key]) : null;
 }
@@ -109,6 +129,11 @@ export function appIdToPath(id: string): string | null {
     return hasProject(projectId)
       ? `/projects/${encodeURIComponent(projectId)}`
       : null;
+  }
+
+  if (id.startsWith("writing:")) {
+    const slug = id.slice("writing:".length);
+    return hasWriting(slug) ? `/writing/${encodeURIComponent(slug)}` : null;
   }
 
   return appPaths[id] ?? null;
@@ -137,6 +162,12 @@ export function routeFromLocation(
   if (projectParam) {
     const projectRoute = resolveAppId(`project:${projectParam}`);
     if (projectRoute) return projectRoute;
+  }
+
+  const writingParam = params.get("writing");
+  if (writingParam) {
+    const writingRoute = resolveAppId(`writing:${writingParam}`);
+    if (writingRoute) return writingRoute;
   }
 
   return null;

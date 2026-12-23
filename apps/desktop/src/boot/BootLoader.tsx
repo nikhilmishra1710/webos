@@ -9,24 +9,34 @@ export function BootLoader() {
   const kernel = useKernel()
   const state = useBootStore((s) => s.state)
   const setState = useBootStore((s) => s.setState)
-  const skipped = useRef(false)
+  const skipRequested = useRef(false)
 
   useEffect(() => {
     let cancelled = false
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
 
     const run = async () => {
       await seedFileSystem(kernel)
       if (cancelled) return
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        skipped.current = true
-        setState(BootState.Desktop)
+      if (reducedMotion) {
+        await kernel.initialize(
+          (next) => {
+            if (!cancelled) setState(next)
+          },
+          { instant: true },
+        )
         return
       }
 
-      await kernel.initialize((next) => {
-        if (!skipped.current) setState(next)
-      })
+      await kernel.initialize(
+        (next) => {
+          if (!cancelled) setState(next)
+        },
+        { skipDelays: () => skipRequested.current },
+      )
     }
 
     void run()
@@ -43,8 +53,7 @@ export function BootLoader() {
     <BootScreen
       state={state}
       onSkip={() => {
-        skipped.current = true
-        setState(BootState.Desktop)
+        skipRequested.current = true
       }}
     />
   )

@@ -4,11 +4,13 @@ import {
   type Kernel,
 } from "@nebula/kernel";
 import { portfolio } from "@/data/portfolio";
+import { writing } from "@/data/writing";
 
 export interface OpenableFile {
   name: string;
   path: string;
   appId: string;
+  args?: Record<string, unknown>;
 }
 
 export function appForFilePath(path: string): string | null {
@@ -22,6 +24,17 @@ export function appForFilePath(path: string): string | null {
     return portfolio.projects.some((project) => project.id === id)
       ? `project:${id}`
       : null;
+  }
+
+  if (path.startsWith("/writing/") && path.endsWith(".md")) {
+    const slug = path.slice("/writing/".length, -".md".length);
+    return writing.some((piece) => piece.slug === slug)
+      ? `writing:${slug}`
+      : null;
+  }
+
+  if (path.endsWith(".txt") || path.endsWith(".md")) {
+    return "notepad";
   }
 
   return null;
@@ -46,7 +59,12 @@ export async function listOpenableFiles(kernel: Kernel): Promise<OpenableFile[]>
 
       const appId = appForFilePath(entry.path);
       if (appId) {
-        files.push({ name: entry.name, path: entry.path, appId });
+        files.push({
+          name: entry.name,
+          path: entry.path,
+          appId,
+          ...(appId === "notepad" ? { args: { path: entry.path } } : {}),
+        });
       }
     }
   };

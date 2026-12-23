@@ -10,6 +10,7 @@ interface SerializedNode {
     name: string;
     type: FileType;
     parentId: string | null;
+    readOnly?: boolean;
     createdAt: string;
     modifiedAt: string;
     content?: string;
@@ -40,6 +41,7 @@ function isSerializedNode(value: unknown): value is SerializedNode {
         typeof node.name === "string" &&
         (node.type === FileType.File || node.type === FileType.Directory) &&
         (node.parentId === null || typeof node.parentId === "string") &&
+        (node.readOnly === undefined || typeof node.readOnly === "boolean") &&
         typeof node.createdAt === "string" &&
         typeof node.modifiedAt === "string" &&
         (node.type !== FileType.File || typeof node.content === "string")
@@ -63,6 +65,7 @@ function deserializeNode(node: SerializedNode): Node | null {
             name: node.name,
             type: FileType.File,
             parentId: node.parentId,
+            ...(node.readOnly ? { readOnly: true } : {}),
             content: node.content ?? "",
             createdAt,
             modifiedAt,
@@ -74,6 +77,7 @@ function deserializeNode(node: SerializedNode): Node | null {
         name: node.name,
         type: FileType.Directory,
         parentId: node.parentId,
+        ...(node.readOnly ? { readOnly: true } : {}),
         createdAt,
         modifiedAt,
     };
@@ -85,6 +89,7 @@ function serializeNode(node: Node): SerializedNode {
         name: node.name,
         type: node.type,
         parentId: node.parentId,
+        ...(node.readOnly ? { readOnly: true } : {}),
         createdAt: node.createdAt.toISOString(),
         modifiedAt: node.modifiedAt.toISOString(),
         ...(node.type === FileType.File ? { content: node.content } : {}),

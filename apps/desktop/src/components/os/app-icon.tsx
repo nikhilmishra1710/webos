@@ -7,6 +7,11 @@ export function AppIcon({
   id: string;
   size?: number;
 }) {
-  const Icon = appIcons[id.startsWith("project:") ? "projects" : id] ?? appIcons.welcome;
+  const key = id.startsWith("project:")
+    ? "projects"
+    : id.startsWith("writing:")
+      ? "writing"
+      : id;
+  const Icon = appIcons[key] ?? appIcons.welcome;
   return <Icon size={size} strokeWidth={1.6} />;
 }

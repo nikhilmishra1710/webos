@@ -10,15 +10,35 @@ export interface CreateWindowOptions {
     icon?: React.ComponentType;
     width?: number;
     height?: number;
+    bounds?: WindowRestoreDetails;
+    state?: WindowState;
+    zIndex?: number;
+    focused?: boolean;
+    minimizedFrom?: WindowState;
 }
 
 function isMobileViewport() {
     return typeof window !== "undefined" && window.innerWidth < 768;
 }
 
+function viewportWidth() {
+    if (typeof window !== "undefined") return window.innerWidth;
+    return typeof globalThis.innerWidth === "number"
+        ? globalThis.innerWidth
+        : 1200;
+}
+
 function maximizedHeight() {
-    if (typeof window === "undefined") return 500;
-    return isMobileViewport() ? window.innerHeight : window.innerHeight - 64;
+    if (typeof window !== "undefined") {
+        return isMobileViewport() ? window.innerHeight : window.innerHeight - 64;
+    }
+    return typeof globalThis.innerHeight === "number"
+        ? globalThis.innerHeight - 64
+        : 736;
+}
+
+function clamp(value: number, min: number, max: number) {
+    return Math.min(Math.max(value, min), Math.max(min, max));
 }
 
 export class WindowManager {
@@ -34,44 +54,78 @@ export class WindowManager {
         const vw = typeof window === "undefined" ? 1200 : window.innerWidth;
         const vh = typeof window === "undefined" ? 800 : window.innerHeight;
         const mobile = isMobileViewport();
+        const maxH = mobile ? vh : Math.max(260, vh - 64);
 
         const preferredWidth = options.width ?? 760;
         const preferredHeight = options.height ?? 570;
-        const width = mobile ? vw : Math.min(preferredWidth, vw - 40);
-        const height = mobile ? vh : Math.min(preferredHeight, vh - 100);
         const offset = (this.windows.size % 3) * 24;
-        const x = mobile
-            ? 0
-            : Math.max(20, Math.min((vw - width) / 2 + offset, vw - width));
-        const y = mobile
-            ? 0
-            : Math.max(20, Math.min(100 + offset, vh - height - 70));
+        const defaultWidth = mobile
+            ? vw
+            : Math.min(preferredWidth, Math.max(320, vw - 40));
+        const defaultHeight = mobile
+            ? vh
+            : Math.min(preferredHeight, Math.max(260, maxH - 70));
 
-        const restore: WindowRestoreDetails = {
-            x: Math.max(20, Math.min((vw - Math.min(preferredWidth, vw - 40)) / 2, vw - Math.min(preferredWidth, vw - 40))),
-            y: Math.max(20, Math.min(100, vh - Math.min(preferredHeight, vh - 100) - 70)),
-            width: Math.min(preferredWidth, vw - 40),
-            height: Math.min(preferredHeight, vh - 100),
+        const baseBounds: WindowRestoreDetails = options.bounds ?? {
+            x: mobile
+                ? 0
+                : Math.max(20, Math.min((vw - defaultWidth) / 2 + offset, vw - defaultWidth)),
+            y: mobile
+                ? 0
+                : Math.max(20, Math.min(100 + offset, maxH - defaultHeight)),
+            width: defaultWidth,
+            height: defaultHeight,
         };
+
+        const restoreWidth = mobile ? vw : clamp(baseBounds.width, 320, vw);
+        const restoreHeight = mobile ? vh : clamp(baseBounds.height, 260, maxH);
+        const restore: WindowRestoreDetails = mobile
+            ? { x: 0, y: 0, width: vw, height: vh }
+            : {
+                  width: restoreWidth,
+                  height: restoreHeight,
+                  x: clamp(baseBounds.x, 0, vw - restoreWidth),
+                  y: clamp(baseBounds.y, 0, maxH - restoreHeight),
+              };
+
+        const state = mobile
+            ? WindowState.Maximized
+            : options.state ?? WindowState.Normal;
+        const isMaximized = state === WindowState.Maximized;
+        const isMinimized = state === WindowState.Minimized;
+        const zIndex =
+            options.zIndex !== undefined ? options.zIndex : this.nextZIndex++;
+        this.nextZIndex = Math.max(this.nextZIndex, zIndex + 1);
 
         const created: Window = {
             id: crypto.randomUUID(),
             processId: options.processId,
             title: options.title,
             applicationId: options.applicationId,
-            x,
-            y,
-            width,
-            height,
-            state: mobile ? WindowState.Maximized : WindowState.Normal,
+            x: isMaximized ? 0 : restore.x,
+            y: isMaximized ? 0 : restore.y,
+            width: isMaximized ? vw : restore.width,
+            height: isMaximized ? maxH : restore.height,
+            state,
             focused: false,
-            zIndex: this.nextZIndex++,
+            zIndex,
             icon: options.icon,
             restore,
+            minimizedFrom: options.minimizedFrom,
         };
 
         this.windows.set(created.id, created);
-        this.focus(created.id);
+
+        if (options.focused !== undefined) {
+            if (options.focused) {
+                for (const other of this.windows.values()) {
+                    other.focused = false;
+                }
+                created.focused = true;
+            }
+        } else if (!isMinimized) {
+            this.focus(created.id);
+        }
 
         return created;
     }
@@ -109,7 +163,7 @@ export class WindowManager {
                 target.state = WindowState.Maximized;
                 target.x = 0;
                 target.y = 0;
-                target.width = globalThis.innerWidth;
+                target.width = viewportWidth();
                 target.height = maximizedHeight();
             } else {
                 target.state = WindowState.Normal;
@@ -189,7 +243,7 @@ export class WindowManager {
         window.minimizedFrom = undefined;
         window.x = 0;
         window.y = 0;
-        window.width = globalThis.innerWidth;
+        window.width = viewportWidth();
         window.height = maximizedHeight();
         this.focus(id);
     }
