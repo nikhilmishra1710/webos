@@ -1,4 +1,4 @@
-import { useKernel } from "../app/providers";
+import { useKernel } from "../app/providers/useKernel";
 import { useWindows } from "./hooks";
 import { WindowState, type Window } from "@nebula/kernel";
 import { ArrowDownToLine, ArrowLeft } from "lucide-react";

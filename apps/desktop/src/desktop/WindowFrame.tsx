@@ -1,8 +1,8 @@
 import type { Window } from "@nebula/kernel/src/window/Window";
 import { WindowState } from "@nebula/kernel";
 import type { ReactNode } from "react";
-import { useEffect, useRef } from "react";
-import { useKernel } from "../app/providers/KernelProvider";
+import { useEffect, useRef, useState } from "react";
+import { useKernel } from "../app/providers/useKernel";
 import { TitleBar } from "./TitleBar";
 
 interface WindowFrameProps {
@@ -14,6 +14,18 @@ interface WindowFrameProps {
 function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps) {
     const kernel = useKernel();
     const prevState = useRef(window.state);
+    const [isRestoring, setIsRestoring] = useState(false);
+
+    useEffect(() => {
+        const wasMinimized = prevState.current === WindowState.Minimized;
+        const isNowMinimized = window.state === WindowState.Minimized;
+        if (wasMinimized && !isNowMinimized) {
+            setIsRestoring(true);
+            const t = globalThis.setTimeout(() => setIsRestoring(false), 200);
+            return () => globalThis.clearTimeout(t);
+        }
+        prevState.current = window.state;
+    }, [window.state]);
 
     const startDrag = (event: React.MouseEvent, mode: string) => {
         if (
@@ -134,11 +146,6 @@ function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps
     const isMinimized = window.state === WindowState.Minimized;
     const isMaximized = window.state === WindowState.Maximized;
     const isActive = window.focused && !isMinimized;
-    const isRestoring = prevState.current === WindowState.Minimized && !isMinimized;
-
-    useEffect(() => {
-        prevState.current = window.state;
-    }, [window.state]);
 
     return (
         <div

@@ -29,15 +29,26 @@ function Duck({
   const [quip, setQuip] = useState<number | null>(null)
   const [reaction, setReaction] = useState<string | null>(null)
   const previousActive = useRef(active)
+  const reactionTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     if (previousActive.current === active) return
     previousActive.current = active
     const nextReaction = active ? appReactions[active] : undefined
     if (!nextReaction) return
-    setReaction(nextReaction)
-    const timeout = window.setTimeout(() => setReaction(null), 4200)
-    return () => window.clearTimeout(timeout)
+
+    reactionTimeout.current = window.setTimeout(() => {
+      setReaction(nextReaction)
+      reactionTimeout.current = window.setTimeout(() => {
+        setReaction(null)
+      }, 4200)
+    }, 0)
+
+    return () => {
+      if (reactionTimeout.current) {
+        window.clearTimeout(reactionTimeout.current)
+      }
+    }
   }, [active])
 
   const message = reaction ?? (quip === null ? null : quips[quip])

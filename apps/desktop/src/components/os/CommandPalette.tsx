@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { type AppId, apps, portfolio } from "@/data/portfolio";
 import { writing } from "@/data/writing";
-import { useKernel } from "@/app/providers/KernelProvider";
+import { useKernel } from "@/app/providers/useKernel";
 import { downloadResume } from "@/lib/resume";
 import { listOpenableFiles, type OpenableFile } from "@/lib/files";
 import { AppIcon } from "./app-icon";

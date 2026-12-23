@@ -1,4 +1,4 @@
-import { useKernel } from "../app/providers";
+import { useKernel } from "../app/providers/useKernel";
 import type { Window } from "@nebula/kernel/src/window/Window";
 import WindowFrame from "./WindowFrame";
 import { ApplicationProvider } from "./ApplicationProvider";

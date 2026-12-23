@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, FileText, GitBranch, Mail } from "lucide-react"
-import { useKernel } from "@/app/providers/KernelProvider"
+import { useKernel } from "@/app/providers/useKernel"
 import { portfolio } from "@/data/portfolio"
 
 function SectionLabel({ children }: { children: React.ReactNode }) {

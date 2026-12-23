@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { type DirectoryEntry, FileType } from "@nebula/kernel"
-import { useKernel } from "@/app/providers/KernelProvider"
-import { useOS } from "@/desktop/ApplicationProvider"
+import { useKernel } from "@/app/providers/useKernel"
+import { useOS } from "@/desktop/useApplication"
 import { type AppId, apps, portfolio } from "@/data/portfolio"
 
 const COMMANDS = [

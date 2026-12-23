@@ -12,7 +12,7 @@ import {
   Route,
 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useKernel } from "@/app/providers/KernelProvider"
+import { useKernel } from "@/app/providers/useKernel"
 import { useOSStore } from "@/components/os/store"
 import { type AppId, portfolio } from "@/data/portfolio"
 

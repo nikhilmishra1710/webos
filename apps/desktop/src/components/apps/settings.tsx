@@ -1,7 +1,7 @@
 'use client'
 
 import { useOSStore } from "@/components/os/store"
-import { useKernel } from "@/app/providers/KernelProvider"
+import { useKernel } from "@/app/providers/useKernel"
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (

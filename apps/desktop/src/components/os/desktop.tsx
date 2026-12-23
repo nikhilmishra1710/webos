@@ -20,7 +20,7 @@ import {
 import { WindowState } from "@nebula/kernel"
 import type { Window } from "@nebula/kernel"
 import { apps, portfolio } from "@/data/portfolio"
-import { useKernel } from "@/app/providers/KernelProvider"
+import { useKernel } from "@/app/providers/useKernel"
 import { useWindows } from "@/desktop/hooks"
 import { useOSStore } from "./store"
 import { DesktopCompanions } from "./desktop-companions"

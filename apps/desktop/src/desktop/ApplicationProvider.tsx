@@ -1,28 +1,14 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
-import type { ApplicationContext } from "@nebula/kernel";
+import { AppContext } from "./ApplicationContext";
 
-const Context = createContext<ApplicationContext | null>(null);
+import type { ApplicationContext as ApplicationContextType } from "@nebula/kernel";
 
 interface Props {
-    context: ApplicationContext;
+    context: ApplicationContextType;
     children: ReactNode;
 }
 
 export function ApplicationProvider({ context, children }: Props) {
-    return <Context.Provider value={context}>{children}</Context.Provider>;
-}
-
-export function useApplication() {
-    const context = useContext(Context);
-
-    if (!context) {
-        throw new Error("ApplicationProvider missing.");
-    }
-
-    return context;
-}
-
-export function useOS() {
-    return useApplication().os;
+    return <AppContext.Provider value={context}>{children}</AppContext.Provider>;
 }

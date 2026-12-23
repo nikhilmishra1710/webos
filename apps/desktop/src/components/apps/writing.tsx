@@ -19,8 +19,8 @@ import {
   FileType,
   type DirectoryEntry,
 } from "@nebula/kernel"
-import { useKernel } from "@/app/providers/KernelProvider"
-import { useOS } from "@/desktop/ApplicationProvider"
+import { useKernel } from "@/app/providers/useKernel"
+import { useOS } from "@/desktop/useApplication"
 import { findWritingPiece, writing, type WritingPiece } from "@/data/writing"
 
 const NOTES_DIR = "/notes/writing"

@@ -22,8 +22,8 @@ import {
   FileType,
   type DirectoryEntry,
 } from "@nebula/kernel"
-import { useKernel } from "@/app/providers/KernelProvider"
-import { useOS } from "@/desktop/ApplicationProvider"
+import { useKernel } from "@/app/providers/useKernel"
+import { useOS } from "@/desktop/useApplication"
 import { downloadResume } from "@/lib/resume"
 import { appForFilePath } from "@/lib/files"
 import { type AppId } from "@/data/portfolio"

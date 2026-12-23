@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowRight, ArrowUpRight } from "lucide-react"
-import { useKernel } from "@/app/providers/KernelProvider"
+import { useKernel } from "@/app/providers/useKernel"
 import { portfolio } from "@/data/portfolio"
 import { ProjectVisual } from "./project-visual"
 
@@ -27,7 +27,7 @@ export function Projects() {
           <article className="project-card" key={p.id}>
             <button
               className={`project-art art-${i}`}
-              onClick={() => kernel.runtime.launch(`project:${p.id}` as any)}
+              onClick={() => kernel.runtime.launch(`project:${p.id}`)}
               aria-label={`Open ${p.title} case study`}
             >
               <span className="art-top">
@@ -61,7 +61,7 @@ export function Projects() {
                   Repo <ArrowUpRight size={13} />
                 </a>
               )}
-              <button onClick={() => kernel.runtime.launch(`project:${p.id}` as any)}>
+              <button onClick={() => kernel.runtime.launch(`project:${p.id}`)}>
                 Case study <ArrowRight size={13} />
               </button>
             </div>

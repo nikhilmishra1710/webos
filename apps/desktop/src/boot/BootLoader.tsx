@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { BootScreen } from "./BootScreen"
 import { BootState, useBootStore } from "./bootStore"
 import { Desktop } from "../desktop/Desktop"
-import { useKernel } from "../app/providers"
+import { useKernel } from "../app/providers/useKernel"
 import { seedFileSystem } from "../app/seedFileSystem"
 
 export function BootLoader() {

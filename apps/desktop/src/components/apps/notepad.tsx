@@ -9,8 +9,8 @@ import {
   type ApplicationLaunchRequest,
   type DirectoryEntry,
 } from "@nebula/kernel"
-import { useKernel } from "@/app/providers/KernelProvider"
-import { useApplication, useOS } from "@/desktop/ApplicationProvider"
+import { useKernel } from "@/app/providers/useKernel"
+import { useApplication, useOS } from "@/desktop/useApplication"
 
 const LEGACY_KEY = "portfolio-os-notepad"
 const DEFAULT_PATH = "/notes/notes.txt"

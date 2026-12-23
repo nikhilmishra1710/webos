@@ -1,6 +1,6 @@
 import { Code2 } from "lucide-react"
 import { WindowState } from "@nebula/kernel"
-import { useKernel } from "../../app/providers/KernelProvider"
+import { useKernel } from "../../app/providers/useKernel"
 import { useWindows } from "../../desktop/hooks"
 import { closeWindow } from "../../lib/closeWindow"
 

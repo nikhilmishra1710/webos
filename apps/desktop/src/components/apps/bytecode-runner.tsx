@@ -80,7 +80,9 @@ export function BytecodeRunner() {
   }, [playing, program, machine.halted])
 
   useEffect(() => {
-    if (machine.halted) setPlaying(false)
+    if (machine.halted) {
+      window.setTimeout(() => setPlaying(false), 0)
+    }
   }, [machine.halted])
 
   const reset = (nextSource = source) => {
