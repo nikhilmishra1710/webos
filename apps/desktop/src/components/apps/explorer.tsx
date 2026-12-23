@@ -6,6 +6,7 @@ import { type DirectoryEntry, FileType } from "@nebula/kernel"
 import { useKernel } from "@/app/providers/KernelProvider"
 import { useOS } from "@/desktop/ApplicationProvider"
 import { downloadResume } from "@/lib/resume"
+import { appForFilePath } from "@/lib/files"
 
 type Entry = {
   name: string
@@ -46,14 +47,8 @@ export function Explorer() {
       setPath(entry.path)
       return
     }
-    if (entry.path === "/about.md") launch("welcome")
-    else if (entry.path === "/resume.pdf") launch("resume")
-    else if (entry.path === "/contact.txt") launch("contact")
-    else if (entry.path === "/notes/readme.txt") launch("notepad")
-    else if (entry.path.startsWith("/projects/")) {
-      const id = entry.name.replace(/\.md$/, "")
-      launch(`project:${id}`)
-    }
+    const appId = appForFilePath(entry.path)
+    if (appId) launch(appId)
   }
 
   return (

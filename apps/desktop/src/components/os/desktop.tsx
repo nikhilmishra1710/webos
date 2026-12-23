@@ -1,30 +1,20 @@
 'use client'
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Activity,
   ArrowDownToLine,
-  Blocks,
   ChevronDown,
   Code2,
-  Contact,
-  Cpu,
-  FileText,
-  Folder,
-  FolderKanban,
   LayoutGrid,
   Maximize2,
   Minus,
   Moon,
   MoreHorizontal,
-  Network,
   Search,
   Settings,
   SquareTerminal,
-  StickyNote,
   Sun,
-  UserRound,
-  WandSparkles,
   X,
 } from "lucide-react"
 import { WindowState } from "@nebula/kernel"
@@ -37,27 +27,11 @@ import { DesktopCompanions } from "./desktop-companions"
 import { WindowHost } from "@/desktop/WindowHost"
 import { downloadResume } from "@/lib/resume"
 import { closeWindow } from "@/lib/closeWindow"
-
-const iconMap: Record<string, typeof UserRound> = {
-  welcome: UserRound,
-  projects: FolderKanban,
-  explorer: Folder,
-  terminal: SquareTerminal,
-  architecture: Blocks,
-  resume: FileText,
-  notepad: StickyNote,
-  contact: Contact,
-  settings: Settings,
-  taskmanager: Activity,
-  "request-flow": Network,
-  bytecode: Cpu,
-  playground: WandSparkles,
-}
-
-export function AppIcon({ id, size = 20 }: { id: string; size?: number }) {
-  const Icon = iconMap[id.startsWith("project:") ? "projects" : id] ?? UserRound
-  return <Icon size={size} strokeWidth={1.6} />
-}
+import { appIdToHash, routeFromLocation } from "@/lib/routes"
+import { modKeyLabel } from "@/lib/platform"
+import { AppIcon } from "./app-icon"
+import { CommandPalette } from "./CommandPalette"
+import { ShortcutsOverlay } from "./ShortcutsOverlay"
 
 export function Desktop() {
   const kernel = useKernel()
@@ -70,13 +44,81 @@ export function Desktop() {
   const [context, setContext] = useState<{ x: number; y: number } | null>(null)
   const [windowContext, setWindowContext] = useState<{ x: number; y: number; windowId: string } | null>(null)
   const [switcher, setSwitcher] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [time, setTime] = useState("")
+  const skipInitialHashSync = useRef(false)
 
   const active = windows.find((w: Window) => w.focused)
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
   const activeAppId = active
     ? kernel.runtime.getRunningApplication(active.processId)?.application.id ?? null
     : null
+
+  const closePalette = useCallback(() => setPaletteOpen(false), [])
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), [])
+  const openPalette = useCallback(() => {
+    setShortcutsOpen(false)
+    setPaletteOpen(true)
+    setMenu(false)
+    setContext(null)
+    setWindowContext(null)
+    setSwitcher(false)
+  }, [])
+  const openShortcuts = useCallback(() => {
+    setPaletteOpen(false)
+    setShortcutsOpen(true)
+  }, [])
+  const paletteKeyShortcut = modKeyLabel === "⌘" ? "Meta+K" : "Control+K"
+
+  useEffect(() => {
+    const target = routeFromLocation()
+    if (!target) return
+
+    skipInitialHashSync.current = true
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${appIdToHash(target)}`,
+    )
+    kernel.runtime.launch(target)
+  }, [kernel])
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const target = routeFromLocation()
+      if (!target || target === activeAppId) return
+      kernel.runtime.launch(target)
+    }
+
+    window.addEventListener("hashchange", onHashChange)
+    return () => window.removeEventListener("hashchange", onHashChange)
+  }, [kernel, activeAppId])
+
+  useEffect(() => {
+    document.title = active
+      ? `${active.title} — Nikhil Mishra`
+      : "Nikhil Mishra — Software Engineer"
+
+    if (skipInitialHashSync.current) {
+      skipInitialHashSync.current = false
+      return
+    }
+
+    const targetHash = activeAppId ? appIdToHash(activeAppId) : "#/"
+    if (
+      window.location.hash !== targetHash &&
+      (activeAppId || window.location.hash)
+    ) {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}${
+          activeAppId ? targetHash : ""
+        }`,
+      )
+    }
+  }, [active, activeAppId])
 
   useEffect(() => {
     const tick = () =>
@@ -90,15 +132,56 @@ export function Desktop() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.code === "Space") {
+      const target = e.target as HTMLElement | null
+      const editable =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
-        setMenu((m) => !m)
-        setContext(null)
-      } else if (e.key === "Escape") {
+        setShortcutsOpen(false)
+        setPaletteOpen((open) => !open)
         setMenu(false)
         setContext(null)
         setWindowContext(null)
         setSwitcher(false)
+        return
+      }
+
+      if (e.key === "Escape") {
+        setMenu(false)
+        setContext(null)
+        setWindowContext(null)
+        setSwitcher(false)
+        setPaletteOpen(false)
+        setShortcutsOpen(false)
+        return
+      }
+
+      if (paletteOpen || shortcutsOpen) return
+
+      if (
+        !editable &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        (e.key === "?" || (e.key === "/" && e.shiftKey))
+      ) {
+        e.preventDefault()
+        setShortcutsOpen(true)
+        setMenu(false)
+        setContext(null)
+        setWindowContext(null)
+        return
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.code === "Space") {
+        e.preventDefault()
+        setMenu((m) => !m)
+        setContext(null)
       } else if (e.altKey && e.key === "Tab") {
         e.preventDefault()
         setSwitcher(true)
@@ -118,7 +201,7 @@ export function Desktop() {
       window.removeEventListener("keydown", down)
       window.removeEventListener("keyup", up)
     }
-  }, [windows, active, kernel])
+  }, [windows, active, kernel, paletteOpen, shortcutsOpen])
 
   useEffect(() => {
     const resize = () => {
@@ -171,6 +254,10 @@ export function Desktop() {
     <main
       className={`desktop font-sans antialiased ${themeClass} ${accentClass} ${wallpaperClass} ${motionClass}`}
       onContextMenu={(e) => {
+        if (paletteOpen || shortcutsOpen) {
+          e.preventDefault()
+          return
+        }
         if (
           (e.target as HTMLElement).closest(
             ".os-window, .taskbar, .start-menu",
@@ -186,10 +273,10 @@ export function Desktop() {
       onPointerDown={(e) => {
         if (!(e.target as HTMLElement).closest(".desktop-icon"))
           setSelectedIcon(null)
-        if (!(e.target as HTMLElement).closest(".context-menu"))
+        if (!(e.target as HTMLElement).closest(".context-menu")) {
           setContext(null)
-        if (!(e.target as HTMLElement).closest(".context-menu"))
           setWindowContext(null)
+        }
         if (
           menu &&
           window.innerWidth < 768 &&
@@ -215,9 +302,18 @@ export function Desktop() {
           <span className="status-dot" /> SYSTEM ONLINE{" "}
           <span className="top-divider" />
           <span>{portfolio.name.toUpperCase()}</span>
+          <button
+            className="mobile-palette-trigger"
+            aria-label="Open command palette"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={paletteKeyShortcut}
+            onClick={openPalette}
+          >
+            <Search size={16} />
+          </button>
         </div>
       </div>
-      <div className="wallpaper-word" onPointerMove={(e) => {
+      <div className="wallpaper-word" aria-hidden="true" onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect()
         const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20
         const y = ((e.clientY - rect.top) / rect.height - 0.5) * 20
@@ -316,6 +412,18 @@ export function Desktop() {
             />
             <kbd>ESC</kbd>
           </label>
+          <button
+            type="button"
+            className="menu-command"
+            onClick={() => {
+              setMenu(false)
+              openPalette()
+            }}
+          >
+            <Search size={14} />
+            <span>Search everything — apps, projects, files &amp; actions</span>
+            <kbd>{modKeyLabel}K</kbd>
+          </button>
           <div className="menu-label">
             ALL APPLICATIONS
             <span>
@@ -435,6 +543,13 @@ export function Desktop() {
           </div>
         </div>
       )}
+      {paletteOpen && (
+        <CommandPalette
+          onClose={closePalette}
+          onOpenShortcuts={openShortcuts}
+        />
+      )}
+      <ShortcutsOverlay open={shortcutsOpen} onClose={closeShortcuts} />
       <button
         className="mobile-launcher"
         aria-label="Open app launcher"
@@ -479,6 +594,17 @@ export function Desktop() {
           })}
         </div>
         <div className="tray">
+          <button
+            className="palette-trigger"
+            aria-label="Open command palette"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={paletteKeyShortcut}
+            onClick={openPalette}
+          >
+            <Search size={15} />
+            <span>Command</span>
+            <kbd>{modKeyLabel}K</kbd>
+          </button>
           <button className="resume-download" onClick={downloadResume}>
             <ArrowDownToLine size={15} />
             <span>Download resume</span>

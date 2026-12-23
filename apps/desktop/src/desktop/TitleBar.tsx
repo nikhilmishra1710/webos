@@ -1,4 +1,5 @@
 import { useKernel } from "../app/providers";
+import { useWindows } from "./hooks";
 import { WindowState, type Window } from "@nebula/kernel";
 import { ArrowDownToLine, ArrowLeft } from "lucide-react";
 import { downloadResume } from "@/lib/resume";
@@ -11,10 +12,21 @@ interface TitleBarProps {
 
 export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
     const kernel = useKernel();
+    const windows = useWindows();
     const Icon = window.icon as
         | React.ComponentType<{ size?: number; strokeWidth?: number }>
         | undefined;
     const isMaximized = window.state === WindowState.Maximized;
+    const nextWindow = windows
+        .filter(
+            (w) => w.id !== window.id && w.state !== WindowState.Minimized,
+        )
+        .sort((a, b) => b.zIndex - a.zIndex)[0];
+    const backLabel = nextWindow
+        ? `Back to ${nextWindow.title}`
+        : "Back to desktop";
+    const path =
+        window.applicationId === "welcome" ? "/ welcome.txt" : "/ application";
 
     const toggleMaximize = () => {
         if (isMaximized) {
@@ -35,7 +47,7 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
         >
             <button
                 className="mobile-back mobile-back-leading"
-                aria-label="Back to desktop"
+                aria-label={backLabel}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => kernel.windowManager.minimize(window.id)}
             >
@@ -50,7 +62,7 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
                     )}
                 </span>
                 <span>{window.title}</span>
-                <span className="window-path">/ application</span>
+                <span className="window-path">{path}</span>
             </div>
             <div className="window-actions">
                 <button
@@ -82,7 +94,6 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
                     {isMaximized ? "❐" : "□"}
                 </button>
                 <button
-                    className="desktop-control"
                     aria-label={`Close ${window.title}`}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() =>

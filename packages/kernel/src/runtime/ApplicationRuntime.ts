@@ -61,6 +61,7 @@ export class ApplicationRuntime {
         const window = this.windowManager.create({
             processId: process.pid,
             title: application.name,
+            applicationId: application.id,
             icon: application.icon,
             width: application.id === "terminal" ? 700 : undefined,
             height: application.id === "terminal" ? 470 : undefined,

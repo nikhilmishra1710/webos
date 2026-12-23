@@ -1,3 +1,6 @@
+import { useState } from "react"
+import { portfolio } from "@/data/portfolio"
+
 const visuals: Record<string, { label: string; stages: string[]; footer: string }> = {
   "online-ide": {
     label: "EXECUTION PIPELINE",
@@ -27,6 +30,24 @@ const visuals: Record<string, { label: string; stages: string[]; footer: string 
 }
 
 export function ProjectVisual({ id }: { id: string }) {
+  const project = portfolio.projects.find((item) => item.id === id)
+  const [shotFailed, setShotFailed] = useState(false)
+
+  if (project?.screenshot && !shotFailed) {
+    return (
+      <span className="project-shot" aria-hidden="true">
+        <img
+          src={project.screenshot}
+          alt=""
+          width={1200}
+          height={720}
+          loading="lazy"
+          onError={() => setShotFailed(true)}
+        />
+      </span>
+    )
+  }
+
   const visual = visuals[id]
 
   if (!visual)

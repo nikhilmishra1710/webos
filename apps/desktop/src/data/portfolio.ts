@@ -46,6 +46,7 @@ export const portfolio = {
   projects: [
     {
       id: "online-ide",
+      screenshot: "/projects/online-ide.png",
       number: "01",
       title: "Online IDE & Code Execution Platform",
       category: "DEVELOPER TOOLS",
@@ -68,6 +69,7 @@ export const portfolio = {
     },
     {
       id: "tinyredis",
+      screenshot: "/projects/tinyredis.png",
       number: "02",
       title: "TinyRedis",
       category: "SYSTEMS / DATABASE",
@@ -90,6 +92,7 @@ export const portfolio = {
     },
     {
       id: "clox",
+      screenshot: "/projects/clox.png",
       number: "03",
       title: "clox",
       category: "LANGUAGES / RUNTIME",
@@ -112,6 +115,7 @@ export const portfolio = {
     },
     {
       id: "api-migration",
+      screenshot: "/projects/api-migration.png",
       number: "04",
       title: "Latency-Critical API Migration",
       category: "BACKEND / PERFORMANCE",
@@ -131,6 +135,7 @@ export const portfolio = {
     },
     {
       id: "regional-health-checks",
+      screenshot: "/projects/regional-health-checks.png",
       number: "05",
       title: "Regional Health Checks",
       category: "CLOUD / DISTRIBUTED SYSTEMS",

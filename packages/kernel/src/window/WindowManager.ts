@@ -5,6 +5,7 @@ import { WindowEvents } from "./WindowEvents";
 
 export interface CreateWindowOptions {
     processId: number;
+    applicationId?: string;
     title: string;
     icon?: React.ComponentType;
     width?: number;
@@ -57,6 +58,7 @@ export class WindowManager {
             id: crypto.randomUUID(),
             processId: options.processId,
             title: options.title,
+            applicationId: options.applicationId,
             x,
             y,
             width,

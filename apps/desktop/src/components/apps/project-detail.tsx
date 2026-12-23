@@ -28,6 +28,17 @@ export function ProjectDetail({ id }: { id: string }) {
           <span key={t}>{t}</span>
         ))}
       </div>
+      {p.screenshot && (
+        <figure className="detail-shot">
+          <img
+            src={p.screenshot}
+            alt={`${p.title} project preview`}
+            width={1200}
+            height={720}
+            loading="lazy"
+          />
+        </figure>
+      )}
       <SectionLabel>THE CHALLENGE</SectionLabel>
       <p>{p.problem}</p>
       <SectionLabel>THE APPROACH</SectionLabel>

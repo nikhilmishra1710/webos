@@ -8,15 +8,16 @@ import type {
     Node,
 } from "./FileSystemNode";
 import { FileType } from "./FileType";
-import { MemoryStorageDriver } from "./storageDriver";
+import { LocalStorageStorageDriver, type StorageDriver } from "./storageDriver";
 
 export class FileSystemManager {
-    private readonly storageDriver = new MemoryStorageDriver();
+    private readonly storageDriver: StorageDriver;
     private readonly eventBus;
 
-    constructor(eventBus: EventBus) {
+    constructor(eventBus: EventBus, storageDriver?: StorageDriver) {
         this.eventBus = eventBus;
-        this.storageDriver.initialize();
+        this.storageDriver = storageDriver ?? new LocalStorageStorageDriver();
+        void this.storageDriver.initialize();
     }
 
     private async resolve(path: string): Promise<Node | null> {

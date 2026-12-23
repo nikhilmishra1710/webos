@@ -30,6 +30,8 @@ export function closeWindow(
     return
   }
 
+  element.setAttribute("aria-hidden", "true")
+  element.inert = true
   element.classList.add("is-closing")
   let done = false
   const cleanup = () => {

@@ -1,23 +1,6 @@
 import { Kernel } from "@nebula/kernel"
 
-import {
-  Activity,
-  Blocks,
-  Contact,
-  Cpu,
-  FileText,
-  Folder,
-  FolderKanban,
-  Network,
-  Settings,
-  SquareTerminal,
-  StickyNote,
-  UserRound,
-  WandSparkles,
-} from "lucide-react"
-
-import { CalculatorApp } from "./calculator"
-import { FileSystemInspector } from "./fileSystemInspector"
+import { appIcons } from "@/components/os/app-icons"
 import { TaskManager } from "./taskManager"
 import { Welcome } from "@/components/apps/welcome"
 import { Projects } from "@/components/apps/projects"
@@ -33,22 +16,6 @@ import { RequestFlow } from "@/components/apps/request-flow"
 import { BytecodeRunner } from "@/components/apps/bytecode-runner"
 import { Playground } from "@/components/apps/playground"
 import { portfolio } from "@/data/portfolio"
-
-const appIcons: Record<string, typeof UserRound> = {
-  welcome: UserRound,
-  projects: FolderKanban,
-  explorer: Folder,
-  terminal: SquareTerminal,
-  architecture: Blocks,
-  resume: FileText,
-  notepad: StickyNote,
-  contact: Contact,
-  settings: Settings,
-  taskmanager: Activity,
-  "request-flow": Network,
-  bytecode: Cpu,
-  playground: WandSparkles,
-}
 
 export function registerApplications(kernel: Kernel) {
   kernel.registerApplication({
@@ -153,22 +120,6 @@ export function registerApplications(kernel: Kernel) {
     version: "1.0.0",
     component: Playground,
     icon: appIcons.playground,
-  })
-
-  kernel.registerApplication({
-    id: "calculator",
-    name: "Calculator",
-    version: "1.0.0",
-    component: CalculatorApp,
-    icon: appIcons.welcome,
-  })
-
-  kernel.registerApplication({
-    id: "fileSystem",
-    name: "File System",
-    version: "1.0.0",
-    component: FileSystemInspector,
-    icon: appIcons.explorer,
   })
 
   // Register each project as its own app so project: IDs resolve

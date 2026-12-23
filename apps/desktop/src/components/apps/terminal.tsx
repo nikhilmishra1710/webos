@@ -167,6 +167,38 @@ export function Terminal() {
               const i = Math.min(history.length, historyIndex + 1)
               setHistoryIndex(i)
               setInput(history[i] || "")
+            } else if (e.key === "Tab") {
+              e.preventDefault()
+              const chunks = input.split(" ")
+              const last = chunks.pop() || ""
+              const complete = (choices: string[]) => {
+                const found = choices.find((choice) =>
+                  choice.startsWith(last),
+                )
+                if (found) setInput([...chunks, found].join(" "))
+              }
+              if (chunks.length) {
+                void fs
+                  .list(cwd)
+                  .then((entries) => {
+                    const files = (entries as DirectoryEntry[]).map(
+                      (entry) => entry.name,
+                    )
+                    complete([...files, ...apps.map((app) => app.id)])
+                  })
+                  .catch(() => {})
+              } else {
+                complete([
+                  "help",
+                  "ls",
+                  "cd",
+                  "cat",
+                  "whoami",
+                  "open",
+                  "resume",
+                  "clear",
+                ])
+              }
             }
           }}
         />

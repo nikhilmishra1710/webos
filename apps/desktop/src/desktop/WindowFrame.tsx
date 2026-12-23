@@ -142,6 +142,9 @@ function WindowFrame({ children, window, onWindowContextMenu }: WindowFrameProps
 
     return (
         <div
+            aria-label={`${window.title} window`}
+            aria-hidden={isMinimized || undefined}
+            inert={isMinimized || undefined}
             className={[
                 "os-window",
                 isMinimized ? "is-minimized" : "",

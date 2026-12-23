@@ -53,7 +53,7 @@ export function SettingsApp() {
       <div className="setting-row">
         <div>
           <strong>Wallpaper</strong>
-          <p>Pick a backdrop for your desktop.</p>
+          <p>Grid shows BUILD WITH INTENT; plain shows the desktop image.</p>
         </div>
         <div className="segmented">
           <button className={uiSettings.wallpaper === "grid" ? "selected" : ""} onClick={() => setUI({ wallpaper: "grid" })}>
