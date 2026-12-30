@@ -10,6 +10,7 @@ export function BootLoader() {
   const state = useBootStore((s) => s.state)
   const setState = useBootStore((s) => s.setState)
   const skipRequested = useRef(false)
+  const hasLaunchedWelcome = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -37,6 +38,12 @@ export function BootLoader() {
         },
         { skipDelays: () => skipRequested.current },
       )
+
+      // Auto-launch the welcome/about app after boot completes
+      if (!cancelled && !hasLaunchedWelcome.current) {
+        hasLaunchedWelcome.current = true
+        kernel.runtime.launch("welcome")
+      }
     }
 
     void run()
