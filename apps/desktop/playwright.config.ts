@@ -18,7 +18,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx serve dist",
+    command: "pnpm exec serve dist",
     port: 5173,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
