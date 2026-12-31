@@ -30,6 +30,9 @@ export async function seedFileSystem(kernel: Kernel) {
     "/resume.pdf",
     "Open the Resume app to view or download the resume.",
   )
+  // Ensure the resume file path matches portfolio.resume
+  const resumePath = portfolio.resume.replace("/webos/", "")
+  await ensureFile(kernel, resumePath, "Open the Resume app to view or download the resume.")
   await ensureFile(kernel, "/contact.txt", portfolio.email)
   await ensureFile(
     kernel,

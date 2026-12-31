@@ -597,35 +597,41 @@ export function WritingDetail({ slug }: { slug: string }) {
   const others = writing.filter((entry) => entry.slug !== piece.slug)
 
   return (
-    <div className="app-page detail-page writing-detail">
-      <button
-        className="writing-back"
-        onClick={() => kernel.runtime.launch("writing")}
-      >
-        <ArrowLeft size={14} /> All writing
-      </button>
-      <span className="eyebrow">WRITING / {piece.tags[0]?.toUpperCase()}</span>
-      <h1 className="writing-title">{piece.title}</h1>
-      <p className="detail-lead">{piece.subtitle}</p>
-      <WritingMeta piece={piece} />
-      <div className="tags writing-tags">
-        {piece.tags.map((tag) => (
-          <span key={tag}>{tag}</span>
-        ))}
-      </div>
-      <ArticleBody content={piece.content} />
-      <div className="writing-more">
-        <span className="section-label">MORE NOTES</span>
-        {others.map((entry) => (
-          <button
-            key={entry.slug}
-            onClick={() => kernel.runtime.launch(`writing:${entry.slug}`)}
-          >
-            <span>{entry.title}</span>
-            <ArrowRight size={14} />
-          </button>
-        ))}
-      </div>
-    </div>
+     <div className="app-page detail-page writing-detail" style={{ overflow: "hidden" }}>
+       <button
+         className="writing-back"
+         onClick={() => kernel.runtime.launch("writing")}
+       >
+         <ArrowLeft size={14} /> All writing
+       </button>
+       <span className="eyebrow">WRITING / {piece.tags[0]?.toUpperCase()}</span>
+       <h1 className="writing-title">{piece.title}</h1>
+       <p className="detail-lead">{piece.subtitle}</p>
+       <WritingMeta piece={piece} />
+       <div className="tags writing-tags">
+         {piece.tags.map((tag) => (
+           <span key={tag}>{tag}</span>
+         ))}
+       </div>
+       <div className="writing-article-scroll" style={{
+         flex: "1",
+         overflowY: "auto",
+         paddingBottom: "40px",
+       }}>
+         <ArticleBody content={piece.content} />
+       </div>
+       <div className="writing-more">
+         <span className="section-label">MORE NOTES</span>
+         {others.map((entry) => (
+           <button
+             key={entry.slug}
+             onClick={() => kernel.runtime.launch(`writing:${entry.slug}`)}
+           >
+             <span>{entry.title}</span>
+             <ArrowRight size={14} />
+           </button>
+         ))}
+       </div>
+     </div>
   )
 }
