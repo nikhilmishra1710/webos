@@ -17,10 +17,4 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: "pnpm exec serve dist",
-    port: 5173,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
 })

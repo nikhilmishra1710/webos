@@ -1,20 +1,21 @@
-name: Deploy to GitHub Pages
+name: CI
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 jobs:
-  build:
+  build-and-preview:
     runs-on: ubuntu-latest
     outputs:
-      node-version: ${{ steps.node.outputs.version_id }}
+      preview_url: ${{ steps.deploy-preview.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,7 +26,6 @@ jobs:
           version: 11.17.0
 
       - name: Setup Node
-        id: node
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,36 +34,67 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run tests
-        run: pnpm run test
-
       - name: Build
         run: pnpm build
 
-  deploy:
-    needs: build
+      - name: Deploy to preview branch
+        id: deploy-preview
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./apps/desktop/dist
+          publish_branch: gh-pages-preview
+          force_orphan: true
+          keep_files: true
+
+  test:
+    needs: build-and-preview
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Playwright
+        uses: microsoft/playwright-github-action@v1
+        with:
+          browsers: chromium
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Playwright tests against preview
+        run: playwright test
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ needs.build-and-preview.outputs.preview_url }}
+
+  deploy:
+    needs: [build-and-preview, test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 11.17.0
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Deploy via gh-pages branch
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
