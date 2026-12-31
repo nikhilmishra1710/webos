@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "playwright test",
+    "test": "pnpm build && playwright test",
     "lint": "eslint .",
     "preview": "vite preview"
   },
