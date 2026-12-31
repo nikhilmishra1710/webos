@@ -14,10 +14,17 @@ interface OSStore extends Settings {
   setSettings: (value: Partial<Settings>) => void;
 }
 
+const initialTheme = (): "dark" | "light" => {
+  if (typeof window === "undefined") return "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "dark";
+};
+
 export const useOSStore = create<OSStore>()(
   persist(
     (set) => ({
-      theme: "dark",
+      theme: initialTheme(),
       motion: true,
       wallpaper: "grid",
       accent: "teal",

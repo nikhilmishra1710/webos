@@ -263,6 +263,10 @@ export function Desktop() {
   const wallpaperClass = `wallpaper-${uiSettings.wallpaper}`
   const motionClass = !uiSettings.motion ? "reduce-motion" : ""
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = uiSettings.theme
+  }, [uiSettings.theme])
+
   return (
     <main
       className={`desktop font-sans antialiased ${themeClass} ${accentClass} ${wallpaperClass} ${motionClass}`}

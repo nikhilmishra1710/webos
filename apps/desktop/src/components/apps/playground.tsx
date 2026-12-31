@@ -225,7 +225,7 @@ function PetDressUp() {
         </div>
         <img
           className="pet-cat pet-cat-dark"
-          src="/playground/cat-dark.png"
+          src={`${import.meta.env.BASE_URL}playground/cat-dark.webp`}
           alt={`A sitting ginger cat named ${name || "your pet"}`}
           width={250}
           height={250}
@@ -233,7 +233,7 @@ function PetDressUp() {
         />
         <img
           className="pet-cat pet-cat-light"
-          src="/playground/cat-light.png"
+          src={`${import.meta.env.BASE_URL}playground/cat-light.webp`}
           alt=""
           aria-hidden="true"
           width={250}

@@ -221,7 +221,7 @@ a {
 }
 
 .desktop.theme-dark.wallpaper-plain {
-  background-image: url("/desktop-wallpaper.png");
+  background-image: url("/desktop-wallpaper.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -248,7 +248,7 @@ a {
       color-mix(in srgb, var(--background) 78%, transparent),
       color-mix(in srgb, var(--background) 78%, transparent)
     ),
-    url("/desktop-wallpaper.png");
+    url("/desktop-wallpaper.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -5113,6 +5113,7 @@ a {
 
 .writing-back {
   display: inline-flex;
+  width: fit-content;
   align-items: center;
   gap: 6px;
   margin-bottom: 22px;

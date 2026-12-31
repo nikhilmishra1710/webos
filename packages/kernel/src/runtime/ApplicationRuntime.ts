@@ -89,7 +89,18 @@ export class ApplicationRuntime {
             applicationId: application.id,
             icon: application.icon,
             width: application.id === "terminal" ? 700 : application.id === "welcome" ? 700 : undefined,
-            height: application.id === "terminal" ? 470 : application.id === "welcome" ? 570 : undefined,
+            height:
+              application.id === "terminal"
+                ? 470
+                : application.id === "welcome"
+                ? 570
+                : application.id === "contact"
+                ? 640
+                : application.id === "projects"
+                ? 660
+                : application.id === "writing"
+                ? 660
+                : undefined,
             bounds: session?.bounds,
             state: session?.state,
             zIndex: session?.zIndex,
