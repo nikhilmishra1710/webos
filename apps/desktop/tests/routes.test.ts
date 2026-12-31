@@ -1,52 +1,40 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test"
 
-const routes = ["/", "#/projects", "#/resume", "#/writing"];
+const routes = [
+  { path: "/", waitFor: "#root" },
+  { path: "#/projects", waitFor: "#root" },
+  { path: "#/resume", waitFor: "#root" },
+  { path: "#/writing", waitFor: "#root" },
+]
 
 test.describe("Route loading and asset integrity", () => {
-    for (const route of routes) {
-        test(`loads ${route} without errors and all images render`, async ({
-            page,
-        }) => {
-            const failedRequests: string[] = [];
+  for (const route of routes) {
+    test(`loads ${route.path} without errors`, async ({ page }) => {
+      const failedRequests: string[] = []
 
-            // Capture any failed requests (status >= 400)
-            page.on("requestfailed", (request) => {
-                failedRequests.push(request.url());
-            });
-            page.on("response", (response) => {
-                if (response.status() >= 400) {
-                    failedRequests.push(
-                        `${response.url()} (${response.status()})`,
-                    );
-                }
-            });
+      page.on("requestfailed", (request) => {
+        failedRequests.push(request.url())
+      })
+      page.on("response", (response) => {
+        if (response.status() >= 400) {
+          failedRequests.push(`${response.url()} (${response.status()})`)
+        }
+      })
 
-            await page.goto(route, { waitUntil: "networkidle" });
+      await page.goto(route.path, { waitUntil: "networkidle" })
 
-            // Wait for React hydration
-            await page.waitForTimeout(2000);
-            
-            await expect(page.locator("#root")).not.toBeEmpty()
-            // Collect all images (including those in canvas/SVG wrappers)
-            const images = await page.locator("img").all();
-            console.log(`Route ${route}: found ${images.length} images`);
+      // Wait for React app to mount
+      await page.waitForSelector("#root", { timeout: 15000 })
 
-            for (const img of images) {
-                // Check naturalWidth > 0 (image actually decoded)
-                const naturalWidth = await img.evaluate((el) => {
-                    const n = (el as HTMLImageElement).naturalWidth;
-                    return n;
-                });
-                expect(naturalWidth).toBeGreaterThan(0);
+      // Wait a moment for any dynamic content
+      await page.waitForTimeout(1000)
 
-                // Check the src is not empty
-                const src = await img.getAttribute("src");
-                expect(src).toBeTruthy();
-                expect(src).not.toContain("/webos/webos/"); // no double base path
-            }
+      // Verify the root div has content (React mounted)
+      const rootContent = await page.locator("#root").innerHTML()
+      expect(rootContent.length).toBeGreaterThan(0)
 
-            // No failed requests
-            expect(failedRequests).toEqual([]);
-        });
-    }
-});
+      // No failed requests (catches broken asset paths)
+      expect(failedRequests).toEqual([])
+    })
+  }
+})

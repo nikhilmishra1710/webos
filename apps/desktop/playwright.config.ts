@@ -1,19 +1,21 @@
-import { defineConfig, devices } from "@playwright/test";
-
-const baseURL = "http://localhost:4173";
+import { defineConfig, devices } from "@playwright/test"
 
 export default defineConfig({
-    testDir: "./tests",
-    fullyParallel: true,
-    forbidOnly: !!process.env.CI,
-    retries: process.env.CI ? 2 : 0,
-    workers: process.env.CI ? 1 : undefined,
-    reporter: "html",
-    use: { baseURL, trace: "on-first-retry" },
-    webServer: {
-        command: "pnpm exec vite preview --port 4173 --strictPort",
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
-    },
-    projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-});
+  testDir: "./tests",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  reporter: "html",
+  use: {
+    baseURL: "http://localhost:5173",
+    trace: "on-first-retry",
+  },
+  webServer: {
+    command: "pnpm exec serve dist -p 5173",
+    port: 5173,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+})
