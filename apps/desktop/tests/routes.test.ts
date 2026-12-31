@@ -25,7 +25,8 @@ test.describe("Route loading and asset integrity", () => {
 
             // Wait for React hydration
             await page.waitForTimeout(2000);
-
+            
+            await expect(page.locator("#root")).not.toBeEmpty()
             // Collect all images (including those in canvas/SVG wrappers)
             const images = await page.locator("img").all();
             console.log(`Route ${route}: found ${images.length} images`);
