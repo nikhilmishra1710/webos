@@ -54,13 +54,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Playwright
-        uses: microsoft/playwright-github-action@v1
-        with:
-          browsers: chromium
-
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers with system deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests against preview
         run: playwright test
