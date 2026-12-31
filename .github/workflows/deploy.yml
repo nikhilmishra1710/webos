@@ -72,7 +72,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests against preview
-        run: playwright test
+        run: npx playwright test
         env:
           PLAYWRIGHT_BASE_URL: ${{ needs.build-and-preview.outputs.preview_url }}
 
