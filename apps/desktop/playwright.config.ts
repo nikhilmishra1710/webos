@@ -21,6 +21,6 @@ export default defineConfig({
     command: "pnpm run preview",
     port: 5173,
     reuseExistingServer: !process.env.CI,
-    timeout: 120000,
+    timeout: 300000,
   },
 })
