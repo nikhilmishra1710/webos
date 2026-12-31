@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const baseURL = "http://localhost:4173";
+
 export default defineConfig({
     testDir: "./tests",
     fullyParallel: true,
@@ -7,19 +9,11 @@ export default defineConfig({
     retries: process.env.CI ? 2 : 0,
     workers: process.env.CI ? 1 : undefined,
     reporter: "html",
-    use: {
-        baseURL: "http://localhost:4173",
-        trace: "on-first-retry",
-    },
+    use: { baseURL, trace: "on-first-retry" },
     webServer: {
         command: "pnpm exec vite preview --port 4173 --strictPort",
-        url: "http://localhost:4173",
+        url: baseURL,
         reuseExistingServer: !process.env.CI,
     },
-    projects: [
-        {
-            name: "chromium",
-            use: { ...devices["Desktop Chrome"] },
-        },
-    ],
+    projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });
