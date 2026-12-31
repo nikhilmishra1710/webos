@@ -8,14 +8,8 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL,
     trace: "on-first-retry",
-  },
-  webServer: {
-    command: "pnpm exec serve dist -p 5173",
-    port: 5173,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 })
