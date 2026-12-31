@@ -13,7 +13,7 @@ export const portfolio = {
   email: "nikhilmishra1710@gmail.com",
   github: "https://github.com/nikhilmishra1710",
   linkedin: "https://www.linkedin.com/in/nikhil-mishra-1274b3394",
-  resume: "/nikhil-mishra-resume.pdf",
+  resume: "./nikhil-mishra-resume.pdf",
   bio:
     "I build backend services and systems software, from latency-critical APIs and distributed workloads to sandboxed code execution and bytecode virtual machines. At BlueStacks / now.gg, I worked on production infrastructure serving millions of requests a day.",
   skills: {
@@ -48,7 +48,7 @@ export const portfolio = {
   projects: [
     {
       id: "online-ide",
-      screenshot: "/projects/online-ide.png",
+      screenshot: "./projects/online-ide.png",
       number: "01",
       title: "Online IDE & Code Execution Platform",
       category: "DEVELOPER TOOLS",
@@ -71,7 +71,7 @@ export const portfolio = {
     },
     {
       id: "tinyredis",
-      screenshot: "/projects/tinyredis.png",
+      screenshot: "./projects/tinyredis.png",
       number: "02",
       title: "TinyRedis",
       category: "SYSTEMS / DATABASE",
@@ -94,7 +94,7 @@ export const portfolio = {
     },
     {
       id: "clox",
-      screenshot: "/projects/clox.png",
+      screenshot: "./projects/clox.png",
       number: "03",
       title: "clox",
       category: "LANGUAGES / RUNTIME",
@@ -117,7 +117,7 @@ export const portfolio = {
     },
     {
       id: "api-migration",
-      screenshot: "/projects/api-migration.png",
+      screenshot: "./projects/api-migration.png",
       number: "04",
       title: "Latency-Critical API Migration",
       category: "BACKEND / PERFORMANCE",
@@ -137,7 +137,7 @@ export const portfolio = {
     },
     {
       id: "regional-health-checks",
-      screenshot: "/projects/regional-health-checks.png",
+      screenshot: "./projects/regional-health-checks.png",
       number: "05",
       title: "Regional Health Checks",
       category: "CLOUD / DISTRIBUTED SYSTEMS",
