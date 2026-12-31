@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /webos/
-Allow: /webos/assets/
-Allow: /webos/projects/
-Sitemap: https://nikhilmishra1710.github.io/webos/sitemap.xml

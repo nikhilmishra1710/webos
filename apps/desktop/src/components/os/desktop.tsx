@@ -48,6 +48,7 @@ export function Desktop() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [time, setTime] = useState("")
   const skipInitialHashSync = useRef(false)
+  const [showDblClickHint, setShowDblClickHint] = useState(false)
 
   const active = windows.find((w: Window) => w.focused)
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
@@ -228,6 +229,18 @@ export function Desktop() {
     return () => window.removeEventListener("resize", resize)
   }, [windows, kernel])
 
+  // First-visit double-click hint
+  useEffect(() => {
+    const hasSeenHint = localStorage.getItem('desktop-dblclick-hint')
+    if (!hasSeenHint) {
+      setShowDblClickHint(true)
+      localStorage.setItem('desktop-dblclick-hint', 'true')
+      // Auto-hide after 8 seconds
+      const timer = setTimeout(() => setShowDblClickHint(false), 8000)
+      return () => clearTimeout(timer)
+    }
+  }, [])
+
   const launch = (id: string) => {
     kernel.runtime.launch(id)
     setMenu(false)
@@ -352,6 +365,11 @@ export function Desktop() {
             <span>{app.label}</span>
           </button>
         ))}
+        {showDblClickHint && (
+          <div className="dblclick-hint" role="status" aria-live="polite">
+            Double-click to open
+          </div>
+        )}
       </div>
       <aside className="workspace-widget" aria-label="Workspace status">
         <div className="widget-header">

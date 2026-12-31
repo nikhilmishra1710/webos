@@ -1,7 +1,7 @@
 import { useKernel } from "../app/providers/useKernel";
 import { useWindows } from "./hooks";
 import { WindowState, type Window } from "@nebula/kernel";
-import { ArrowDownToLine, ArrowLeft } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, Maximize2, X, Minus, Square } from "lucide-react";
 import { downloadResume } from "@/lib/resume";
 import { closeWindow } from "@/lib/closeWindow";
 
@@ -79,7 +79,7 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => kernel.windowManager.minimize(window.id)}
                 >
-                    <span>−</span>
+                    <Minus size={14} />
                 </button>
                 <button
                     className="desktop-control"
@@ -91,7 +91,7 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={toggleMaximize}
                 >
-                    {isMaximized ? "❐" : "□"}
+                    {isMaximized ? <Maximize2 size={14} /> : <Square size={14} />}
                 </button>
                 <button
                     aria-label={`Close ${window.title}`}
@@ -100,7 +100,7 @@ export function TitleBar({ window, onWindowContextMenu }: TitleBarProps) {
                         closeWindow(kernel, window.id, window.processId)
                     }
                 >
-                    <span>✕</span>
+                    <X size={14} />
                 </button>
             </div>
         </header>
