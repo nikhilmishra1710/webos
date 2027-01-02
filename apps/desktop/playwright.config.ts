@@ -8,11 +8,11 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:5173",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:5173/webos",
     trace: "on-first-retry",
   },
   webServer: {
-    command: "pnpm exec serve dist -p 5173",
+    command: "pnpm exec vite preview --port 5173 --strictPort",
     port: 5173,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
