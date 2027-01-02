@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:5173/webos",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:5173/webos/",
     trace: "on-first-retry",
   },
   webServer: {
