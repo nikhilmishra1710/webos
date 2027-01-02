@@ -7,15 +7,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 jobs:
-  build-and-preview:
+  build:
     runs-on: ubuntu-latest
-    outputs:
-      preview_url: ${{ steps.deploy-preview.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,21 +23,14 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm --filter "./packages/*" exec vitest run
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: ./apps/desktop/dist
-      - name: Deploy to preview branch
-        id: deploy-preview
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./apps/desktop/dist
-          publish_branch: gh-pages-preview
-          force_orphan: true
+          path: apps/desktop/dist
 
   test:
-    needs: build-and-preview
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,15 +42,17 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: apps/desktop/dist
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/desktop
       - run: pnpm exec playwright test
         working-directory: apps/desktop
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ needs.build-and-preview.outputs.preview_url }}
 
   deploy:
-    needs: [build-and-preview, test]
+    needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -71,7 +62,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - uses: peaceiris/actions-gh-pages@v3
+      - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist

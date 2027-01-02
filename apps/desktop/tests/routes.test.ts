@@ -1,41 +1,51 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@playwright/test";
 
-const routes = [
-  { path: "/" },
-  { path: "#/projects" },
-  { path: "#/resume" },
-  { path: "#/writing" },
-]
+const routes = ["/", "#/projects", "#/resume", "#/writing"];
 
 test.describe("Route loading and asset integrity", () => {
-  for (const route of routes) {
-    test(`loads ${route.path} without errors`, async ({ page }) => {
-      const failedRequests: string[] = []
-      const consoleErrors: string[] = []
+    for (const route of routes) {
+        test(`loads ${route} without errors`, async ({ page }) => {
+            const errors: string[] = [];
+            page.on("pageerror", (err) => errors.push(err.message));
+            page.on("console", (msg) => {
+                if (msg.type() === "error") errors.push(msg.text());
+            });
+            page.on("response", (res) => {
+                if (res.status() >= 400)
+                    errors.push(`${res.status()} ${res.url()}`);
+            });
 
-      page.on("requestfailed", (request) => {
-        failedRequests.push(request.url())
-      })
-      page.on("response", (response) => {
-        if (response.status() >= 400) {
-          failedRequests.push(`${response.url()} (${response.status()})`)
-        }
-      })
-      page.on("console", (msg) => {
-        if (msg.type() === "error") {
-          consoleErrors.push(msg.text())
-        }
-      })
+            await page.goto(route);
 
-      await page.goto(route.path, { waitUntil: "networkidle" })
-      await page.waitForTimeout(3000)
+            const skip = page.getByRole("button", {
+                name: /skip boot sequence/i,
+            });
+            await skip.click();
+            await expect(
+                skip,
+                "boot screen should close after Skip",
+            ).toBeHidden({
+                timeout: 15_000,
+            });
+            await page.waitForLoadState("networkidle");
 
-      const rootContent = await page.locator("#root").innerHTML()
-      console.log(`Route ${route.path}: rootContent length = ${rootContent.length}`)
-      console.log(`Route ${route.path}: console errors = ${JSON.stringify(consoleErrors)}`)
+            // every image that is present must have loaded
+            await expect
+                .poll(() =>
+                    page
+                        .locator("img")
+                        .evaluateAll((imgs) =>
+                            (imgs as HTMLImageElement[])
+                                .filter(
+                                    (img) =>
+                                        !img.complete || img.naturalWidth === 0,
+                                )
+                                .map((img) => img.src),
+                        ),
+                )
+                .toEqual([]);
 
-      expect(rootContent.length).toBeGreaterThan(0)
-      expect(failedRequests).toEqual([])
-    })
-  }
-})
+            expect(errors).toEqual([]);
+        });
+    }
+});

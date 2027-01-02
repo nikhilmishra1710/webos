@@ -3,8 +3,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 export default defineConfig({
-  base: "/webos/",
+  base: isProduction ? "/webos/" : "/",
   plugins: [
     react(),
     tailwindcss(),
@@ -14,4 +16,4 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-});
+})
