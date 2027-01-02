@@ -11,14 +11,11 @@ export default defineConfig({
     baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://localhost:5173",
     trace: "on-first-retry",
   },
-  webServer:
-    process.env.CI
-      ? undefined
-      : {
-          command: "pnpm exec vite preview --port 5173 --strictPort",
-          port: 5173,
-          reuseExistingServer: !process.env.CI,
-          timeout: 120000,
-        },
+  webServer: {
+    command: "pnpm exec serve dist -p 5173",
+    port: 5173,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 })
